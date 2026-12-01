@@ -87,12 +87,21 @@ describe('o mundo generativo', () => {
 
   it('o que as pessoas sabem e as coisas que puseram vão no save e voltam', () => {
     const eco = mundo(11);
-    anos(eco, 10);
+    anos(eco, 10, () => primeirasVezes(eco));
     const volta = restoreEcosystem(structuredClone(snapshotEcosystem(eco, 11)), eco.map);
     expect(volta.gen!.pessoas.size).toBe(eco.gen!.pessoas.size);
     expect(volta.gen!.coisas).toEqual(eco.gen!.coisas);
     const [uid, p] = [...eco.gen!.pessoas][0];
     expect(volta.gen!.pessoas.get(uid)).toEqual(p);
+    // O observador do mundo carregado começa do zero, mas as primeiras vezes que o mundo data (o monte, a lente, o
+    // costume, o que a pessoa fez) saem no ano em que aconteceram, não no ano em que ele voltou a olhar.
+    // O monte, a lente e o costume guardam o ano em que nasceram; o gesto (dar, bater, a lasca) só se a pessoa ainda lembra.
+    const datadas = /^(um monte|um fogo|comida juntada|planta|uma árvore|alguém passou a ver|virou costume)/;
+    const antes = new Map(primeirasVezes(eco).map((f) => [f.oque, f.ano]));
+    for (const f of primeirasVezes(volta)) {
+      expect(f.ano).toBeLessThanOrEqual(volta.year);
+      if (datadas.test(f.oque) && antes.has(f.oque)) expect(f.ano, f.oque).toBeLessThanOrEqual(antes.get(f.oque)! + 1);
+    }
     // Segue vivendo depois de carregar (os cérebros recomeçam; o que cada um sabe continua).
     anos(volta, 2);
     expect(volta.villages).toHaveLength(0);

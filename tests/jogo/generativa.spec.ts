@@ -1,4 +1,4 @@
-import { capturar, espaco, expect, MAPA_MS, superficie, test, usaWebGL } from './apoio';
+import { capturar, espaco, expect, MAPA_MS, primeiroJogo, superficie, test, usaWebGL } from './apoio';
 
 /** O que o teste lê do mundo pela alça de depuração (`window.surface`, só com `?debug`). */
 type Alca = { eco: { count: number; alive: Uint8Array; uid: Uint32Array; x: Float32Array; y: Float32Array; year: number; villages: unknown[]; gen: { pessoas: Map<number, unknown> } | null }; goTo(x: number, row: number): void; sel: { select(i: number): void } };
@@ -119,6 +119,12 @@ test('Mundo novo com a mente generativa, no WebGL, e o save guarda a escolha', a
   await expect(page.locator('[data-p]')).toContainText('Humanidade');
   await page.locator('[data-p] [data-open="settlements"]').click();
   await expect(page.locator('[data-win]')).toContainText('Agrupamentos de agora');
+  // O coletivo sobre o mapa, sem ?debug no jogo do jogador: o botão liga e desliga.
+  const noMapa = page.locator('[data-win] [data-mapa-coletivo]');
+  await noMapa.click();
+  await expect(noMapa).toContainText('Esconder do mapa');
+  await noMapa.click();
+  await expect(noMapa).toContainText('Mostrar no mapa');
   await page.locator('[data-w="settlements"]').click();
 
   // Voltar ao espaço grava (pelo botão: com a ficha aberta, o Esc fecha a ficha); recarregar sem parâmetro nenhum de
@@ -131,4 +137,36 @@ test('Mundo novo com a mente generativa, no WebGL, e o save guarda a escolha', a
   await page.evaluate(() => window.debugEarth!());
   await expect(superficie(page)).toBeVisible({ timeout: MAPA_MS });
   expect(await page.evaluate(() => !!(window.surface as unknown as Alca).eco.gen)).toBe(true);
+});
+
+test('o primeiro jogo pergunta como pensam as pessoas, e a escolha vai para o save', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.new-world')).toContainText('Como pensam as pessoas');
+  // Sem save, não há o que apagar nem o que cancelar.
+  await expect(page.locator('.new-world')).not.toContainText('apagado');
+  await expect(page.locator('.new-world [data-nw="cancel"]')).toHaveCount(0);
+  await primeiroJogo(page, 'generativa');
+  await expect(espaco(page)).toBeVisible();
+  const mente = () =>
+    page.evaluate(
+      () =>
+        new Promise<string | null>((resolve, reject) => {
+          const req = indexedDB.open('we-are-many', 1);
+          req.onupgradeneeded = () => req.result.createObjectStore('saves');
+          req.onerror = () => reject(req.error);
+          req.onsuccess = () => {
+            const get = req.result.transaction('saves').objectStore('saves').get('atual');
+            get.onerror = () => reject(get.error);
+            get.onsuccess = () => {
+              req.result.close();
+              resolve(get.result ? (get.result.mente ?? 'vilas') : null);
+            };
+          };
+        }),
+    );
+  await expect.poll(mente).toBe('generativa');
+  // Com save, recarregar não pergunta de novo.
+  await page.reload();
+  await expect(espaco(page)).toBeVisible();
+  await expect(page.locator('.new-world')).toHaveCount(0);
 });

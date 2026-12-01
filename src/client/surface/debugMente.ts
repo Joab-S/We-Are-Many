@@ -153,9 +153,9 @@ export function fichaGenerativaHtml(m: MenteDebug): string {
     .join('');
   const lentes = m.lentes.slice(0, 3).map((l) => `<li><span><b>◐ ${esc(cap(l.texto))}</b><em>${esc(l.origem)}</em></span>${barra(l.forca)}</li>`).join('');
   const costumes = m.habitos.slice(0, 3).map((h) => `<li><span><b>↻ ${esc(cap(h.texto))}</b><em>${esc(h.efeito)} · ${h.vezes} vezes</em></span></li>`).join('');
+  // A linha guarda a mais nova primeiro.
   const ultimas = m.linha
-    .slice(-5)
-    .reverse()
+    .slice(0, 5)
     .map((r) => `<li class="${r.fim === 'feito' ? 'good' : r.fim === 'falhou' ? 'bad' : ''}"><span><b>${esc(cap(r.nome))}</b><em>${FIM[r.fim] ?? r.fim}${r.surpresa ? ' · surpreendeu' : ''}</em></span></li>`)
     .join('');
   return `<div class="cs-pick"><div class="cs-pick-head"><b>${esc(cap(m.agora || 'Parada'))}</b>${escolhida ? barra(escolhida.nota / melhor) : ''}</div>${porque}${alvo}</div>

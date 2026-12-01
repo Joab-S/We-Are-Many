@@ -29,11 +29,12 @@ export function painelGen(n: NumerosDoMundo): string {
     <div class="wb-pop">Nascidos · mortos<b>${n.nascidos} · ${n.mortos}</b></div>
     ${n.abates ? `<div class="wb-pop">Caças<b>${n.abates}</b></div>` : ''}
     ${feitos ? `<div class="wb-pop wb-dim">${feitos}</div>` : ''}
+    ${n.primeiras?.length ? `<div class="wb-section">Primeiras vezes</div>${n.primeiras.map((p) => `<button class="wb-log" data-go="${p.x.toFixed(1)},${p.y.toFixed(1)}" title="Ir até lá"><span class="wb-yr">${Math.floor(p.ano)}</span> ${esc(cap(p.oque))}</button>`).join('')}` : ''}
     <button class="wb-goto" data-open="settlements" title="Os agrupamentos de agora, as primeiras vezes e o que se sabe">Ver a humanidade…</button>`;
 }
 
 /** A janela Humanidade: números do mundo, agrupamentos de agora, primeiras vezes e o que mais se sabe. */
-export function humanidadeHtml(c: ColetivoDebug, n: NumerosDoMundo): string {
+export function humanidadeHtml(c: ColetivoDebug, n: NumerosDoMundo, noMapa = false): string {
   const caca = n.abates ? `${plural(n.abates, 'bicho abatido', 'bichos abatidos')} (${n.abatesGrandes} grandes, ${n.abatesJuntos} com mais de um batendo junto)` : 'ninguém caçou ainda';
   const topo = `
     <div class="wb-card">
@@ -72,6 +73,10 @@ export function humanidadeHtml(c: ColetivoDebug, n: NumerosDoMundo): string {
     .join('');
   return `
     ${topo}
+    <div class="wb-card">
+      <button class="wb-goto" data-mapa-coletivo>${noMapa ? '◉ Esconder do mapa' : '○ Mostrar no mapa'}</button>
+      <div class="wb-dim">No mapa: um contorno tracejado em volta de cada agrupamento (com quantos são), uma seta de quem segue para quem é seguido e a trilha que cada pessoa fez nos últimos anos.</div>
+    </div>
     <div class="wb-section">Agrupamentos de agora</div>
     <div class="wb-dim">Quem está a poucos passos de alguém conta junto. ${sozinhos ? `${plural(sozinhos, 'pessoa anda', 'pessoas andam')} sozinha${sozinhos === 1 ? '' : 's'}.` : ''}</div>
     <div class="wb-grid">${grupos || '<div class="wb-empty">Ninguém vivo.</div>'}</div>

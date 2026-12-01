@@ -338,8 +338,9 @@ export class EngineDebug implements DebugView {
   mundoGen(): NumerosDoMundo | null {
     if (!this.eco.gen) return null;
     // O observador anota as primeiras vezes quando olha: o painel do jogador olha sempre, então elas saem na hora.
-    primeirasVezes(this.eco);
-    return numerosDoMundo(this.eco);
+    const primeiras = primeirasVezes(this.eco);
+    const n = numerosDoMundo(this.eco);
+    return n && { ...n, primeiras: primeiras.slice(-5).reverse() };
   }
 
   difusao(chave: string): Difusao | null {

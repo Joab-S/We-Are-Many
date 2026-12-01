@@ -299,7 +299,13 @@ async function boot(): Promise<void> {
 
   loading.remove();
   if (loaded.status === 'ok') startFrom(loaded.state, loaded.view);
-  else startFrom(newState(manifest, names), { mode: 'space' });
+  else {
+    // O primeiro jogo (sem save) pergunta como pensam as pessoas, como o Mundo novo. Os endereços de teste e depuração
+    // (?debug, ?mente, ?cena já saiu acima) entram direto, para os scripts não esbarrarem na caixa.
+    const url = new URLSearchParams(location.search);
+    const choice = loaded.status === 'empty' && !url.has('debug') && !url.has('mente') ? await ui.chooseNewWorld(true) : null;
+    startFrom(newState(manifest, names, choice === 'generativa' ? 'generativa' : undefined), { mode: 'space' });
+  }
 }
 
 // `?debug`: atalho para entrar na Terra direto (captura de telas em tools/capture-settlements.mjs).

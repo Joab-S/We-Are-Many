@@ -52,7 +52,7 @@ export class Windows extends HudComponent {
     private readonly planetId: string,
     private readonly hold: Pick<ProbeState, 'specimens'>,
     /** No mundo generativo, a janela de assentamentos vira a Humanidade (pela fachada do motor; null num mundo de vilas). */
-    private readonly gen: { coletivo(): ColetivoDebug | null; mundoGen(): NumerosDoMundo | null } = { coletivo: () => null, mundoGen: () => null },
+    private readonly gen: { coletivo(): ColetivoDebug | null; mundoGen(): NumerosDoMundo | null; noMapa?(): boolean } = { coletivo: () => null, mundoGen: () => null },
   ) {
     super(600);
     this.body = new HtmlSlot(root.querySelector<HTMLElement>('[data-win-body]')!);
@@ -91,7 +91,7 @@ export class Windows extends HudComponent {
       const n = this.gen.mundoGen();
       const c = n && this.gen.coletivo();
       if (n && c) {
-        if (this.body.set(humanidadeHtml(c, n))) this.root.querySelector<HTMLElement>('[data-win-title]')!.textContent = 'Humanidade';
+        if (this.body.set(humanidadeHtml(c, n, this.gen.noMapa?.() ?? false))) this.root.querySelector<HTMLElement>('[data-win-title]')!.textContent = 'Humanidade';
         return;
       }
     }

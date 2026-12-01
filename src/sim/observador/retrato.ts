@@ -229,6 +229,8 @@ export interface NumerosDoMundo {
   saber: number;
   lentes: number;
   habitos: number;
+  /** As primeiras vezes mais recentes, quando quem lê pediu (o painel do jogador). */
+  primeiras?: Primeira[];
 }
 
 /** A estação do norte no ciclo da pessoa (o sul tem a oposta). */
@@ -312,30 +314,47 @@ export function primeirasVezes(eco: Ecosystem): Primeira[] {
   const g = eco.gen;
   const m = mem(eco);
   if (!g) return m.primeiras;
-  const nota = (k: string, oque: string, quem: number, x: number, y: number) => {
+  // O ano sai do próprio mundo quando ele guarda (a lente, o costume e a crença sabem quando nasceram; o monte, quando
+  // foi posto): o observador pode começar a olhar depois (a nave fora, o pôr em dia num Worker, um save carregado) e
+  // ainda assim pôr cada primeira vez no ano em que aconteceu. Sem nada guardado, vale o ano em que viu.
+  let novas = false;
+  const nota = (k: string, oque: string, quem: number, x: number, y: number, ano = eco.year) => {
     if (m.vistas.has(k)) return;
     m.vistas.add(k);
-    m.primeiras.push({ ano: eco.year, oque, quem, x, y });
+    m.primeiras.push({ ano: Math.min(ano, eco.year), oque, quem, x, y });
+    novas = true;
+  };
+  /**
+   * Quando a pessoa fez `verbo` (num alvo com uma destas tags) pela primeira vez: a crença vivida mais antiga ou a
+   * tentativa mais antiga que ela ainda lembra (a crença de nascença não diz quando foi usada).
+   */
+  const desde = (p: PessoaGen, verbo: string, tags?: string[]) => {
+    let ano = eco.year;
+    const vale = (k: string) => k.startsWith(`${verbo}|`) && (!tags || tags.includes(k.slice(verbo.length + 1)));
+    for (const [k, c] of Object.entries(p.crencas)) if (c.o.tipo === 'vivido' && vale(k)) ano = Math.min(ano, c.o.em);
+    for (const r of p.linha) if (r.fim === 'feito' && vale(r.chave)) ano = Math.min(ano, r.em);
+    return ano;
   };
   for (const c of g.coisas) {
-    if (abrigo(c) >= 0.5) nota('abrigo', 'um monte de galhos e pedras que cobre alguém', c.de, c.x, c.y);
-    if (c.fogo > 0) nota('fogo', 'um fogo aceso', c.de, c.x, c.y);
-    if ((c.m.comida ?? 0) + (c.m.carne ?? 0) >= 3) nota('guardado', 'comida juntada num lugar', c.de, c.x, c.y);
-    if (c.planta >= 1) nota('planta', 'planta nascida de semente deixada na terra', c.de, c.x, c.y);
-    if ((c.m.tronco ?? 0) >= 1) nota('tronco', 'uma árvore derrubada com lasca', c.de, c.x, c.y);
+    if (abrigo(c) >= 0.5) nota('abrigo', 'um monte de galhos e pedras que cobre alguém', c.de, c.x, c.y, c.em);
+    if (c.fogo > 0) nota('fogo', 'um fogo aceso', c.de, c.x, c.y, c.em);
+    if ((c.m.comida ?? 0) + (c.m.carne ?? 0) >= 3) nota('guardado', 'comida juntada num lugar', c.de, c.x, c.y, c.em);
+    if (c.planta >= 1) nota('planta', 'planta nascida de semente deixada na terra', c.de, c.x, c.y, c.em);
+    if ((c.m.tronco ?? 0) >= 1) nota('tronco', 'uma árvore derrubada com lasca', c.de, c.x, c.y, c.em);
   }
   for (const { i, uid, p } of pessoasGen(eco)) {
-    if (p.mao?.que === 'lasca') nota('lasca', 'uma lasca de pedra na mão', uid, eco.x[i], eco.y[i]);
-    for (const l of p.lentes) nota(`lente:${l.v}|${l.c}`, `alguém passou a ver que ${nomeDaLente(l)}`, uid, eco.x[i], eco.y[i]);
-    for (const h of p.habitos) nota(`habito:${h.passos.join('>')}`, `virou costume: ${nomeDoHabito(h)}`, uid, eco.x[i], eco.y[i]);
-    if (p.conta.deu > 0) nota('dar', 'alguém deu algo a alguém', uid, eco.x[i], eco.y[i]);
-    if (p.conta.bateu > 0) nota('bater', 'alguém bateu em alguém', uid, eco.x[i], eco.y[i]);
+    if (p.mao?.que === 'lasca') nota('lasca', 'uma lasca de pedra na mão', uid, eco.x[i], eco.y[i], desde(p, 'bater', ['pedra']));
+    for (const l of p.lentes) nota(`lente:${l.v}|${l.c}`, `alguém passou a ver que ${nomeDaLente(l)}`, uid, eco.x[i], eco.y[i], l.o.em);
+    for (const h of p.habitos) nota(`habito:${h.passos.join('>')}`, `virou costume: ${nomeDoHabito(h)}`, uid, eco.x[i], eco.y[i], h.o.em);
+    if (p.conta.deu > 0) nota('dar', 'alguém deu algo a alguém', uid, eco.x[i], eco.y[i], desde(p, 'dar'));
+    if (p.conta.bateu > 0) nota('bater', 'alguém bateu em alguém', uid, eco.x[i], eco.y[i], desde(p, 'bater', ['gente', 'estranho', 'amigo', 'desafeto', 'crianca', 'bebe', 'filho', 'dormindo', 'parente', 'carregaComida', 'armado']));
     if (p.seguidores >= 3) nota('seguido', 'três ou mais seguindo a mesma pessoa', uid, eco.x[i], eco.y[i]);
-    if ((p.conta.tomou ?? 0) > 0) nota('tomar', 'alguém tomou algo da mão de outro', uid, eco.x[i], eco.y[i]);
+    if ((p.conta.tomou ?? 0) > 0) nota('tomar', 'alguém tomou algo da mão de outro', uid, eco.x[i], eco.y[i], desde(p, 'pegar', ['carregaComida', 'armado']));
     if ((p.conta.travessias ?? 0) > 0) nota('travessia', 'alguém atravessou água agarrado a um tronco', uid, eco.x[i], eco.y[i]);
     if (p.mao?.que === 'tronco') nota('troncoNaMao', 'alguém carregando um tronco', uid, eco.x[i], eco.y[i]);
     if (p.lugares.some((l) => l.bem >= 3)) nota('lugar', 'alguém com um lugar onde viveu bem muitas vezes', uid, eco.x[i], eco.y[i]);
   }
+  if (novas) m.primeiras.sort((a, b) => a.ano - b.ano);
   return m.primeiras;
 }
 
