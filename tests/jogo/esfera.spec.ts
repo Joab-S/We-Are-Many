@@ -351,10 +351,26 @@ test.describe('a esfera do rochoso', () => {
         return { geometrias: memory.geometries, texturas: memory.textures };
       });
     // Com a nave longe, o quadtree foi embora: as contas só dizem algo no mesmo lugar, e em descanso.
+    // A GPU só recebe a geometria do que já foi desenhado: com o recorte da câmera, a conta mudaria com o que o tempo pôs
+    // na frente dela (a Lua, outro planeta), de 68 a 72 sem vazar nada. Sem o recorte, tudo o que está na cena é
+    // desenhado, e a conta passa a ser a cena mais o que vazou.
+    type Cena = { scene: { traverse(f: (o: { frustumCulled: boolean; userData: Record<string, unknown> }) => void): void } };
     const longe = async () => {
       await page.evaluate(() => void window.space!.goToPlanet('Terra', 5));
+      await page.evaluate(() =>
+        (window.space as unknown as Cena).scene.traverse((o) => {
+          o.userData.recorte = o.frustumCulled;
+          o.frustumCulled = false;
+        }),
+      );
       await page.waitForTimeout(1000);
       const r = await contas();
+      await page.evaluate(() =>
+        (window.space as unknown as Cena).scene.traverse((o) => {
+          if (typeof o.userData.recorte === 'boolean') o.frustumCulled = o.userData.recorte;
+          delete o.userData.recorte;
+        }),
+      );
       await page.evaluate(() => void window.space!.goToPlanet('Terra', 3));
       await esperarOrbita(page, 'Terra');
       return r;

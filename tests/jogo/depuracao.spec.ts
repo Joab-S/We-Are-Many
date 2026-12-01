@@ -1,5 +1,5 @@
 import { replayCase, type ReplayCase } from '../../src/sim/api/replay';
-import { espaco, esperarOrbita, expect, MAPA_MS, orbita, superficie, test } from './apoio';
+import { espaco, esperarOrbita, expect, MAPA_MS, orbita, primeiroJogo, superficie, test } from './apoio';
 
 test('o motor roda num Worker e dá o mesmo mundo que rodando direto', async ({ page }) => {
   test.setTimeout(240_000);
@@ -305,6 +305,7 @@ test.describe('?debug', () => {
 
   test('sem ?debug não há alça nenhuma', async ({ page }) => {
     await page.goto('/');
+    await primeiroJogo(page);
     await expect(espaco(page)).toBeVisible();
     expect(await page.evaluate(() => [typeof window.debugEarth, typeof window.space, typeof window.surface])).toEqual(['undefined', 'undefined', 'undefined']);
   });

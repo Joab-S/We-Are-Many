@@ -6,6 +6,7 @@ import type { Ecosystem } from '../../sim/ecosystem';
 import { sameView, viewCommand, type EngineCommand, type ViewCommand } from '../../sim/api/commands';
 import { createEngine, ecosystemOf, type Engine } from '../../sim/api/engine';
 import type { EngineEvent } from '../../sim/api/events';
+import type { MapaDoColetivo } from '../../sim/api/debug';
 import { earthCatalog, nativeSpecies } from '../../sim/species';
 import { altitudeAtZoom, type Landing } from '../fusion';
 import { Input } from '../input';
@@ -108,6 +109,9 @@ export class SurfaceMode {
   private labels!: Labels;
   /** Painel de depuração (só com `?debug`). */
   private debug: DebugPanel | null = null;
+  /** O coletivo desenhado sobre o mapa a pedido do jogador (o botão da janela Humanidade), refeito a cada poucos passos. */
+  private coletivoNoMapa = false;
+  private mapaDoColetivo: { tick: number; data: MapaDoColetivo | null } | null = null;
   private readonly settings: SurfaceSettings = { showMinor: false, showLabels: true, showTerritory: true, layer: 'kingdoms', geoView: 'none', showSites: false };
   private readonly input: Input;
   private readonly root: HTMLDivElement;
@@ -228,7 +232,7 @@ export class SurfaceMode {
     const natives = saved ? [] : nativeSpecies(this.params, map.life?.attempt ?? 0);
     if (DEBUG && !saved) for (const line of map.life?.notes ?? []) console.info(line);
     for (const sp of natives) state.knownSpecies.set(sp.id, sp);
-    this.engine = createEngine(map, saved ? { seed, eco: saved, yearSpan: REAL_YEAR_SECONDS } : { seed, species: natives, yearSpan: REAL_YEAR_SECONDS, notes: map.life?.notes, generativa: GENERATIVA ? GENERATIVA_GENTE : undefined });
+    this.engine = createEngine(map, saved ? { seed, eco: saved, yearSpan: REAL_YEAR_SECONDS } : { seed, species: natives, yearSpan: REAL_YEAR_SECONDS, notes: map.life?.notes, generativa: state.mente === 'generativa' || GENERATIVA ? GENERATIVA_GENTE : undefined });
     const eco = ecosystemOf(this.engine);
     if (!saved) state.ecosystems.set(this.params.id, eco);
     this.eco = eco;
@@ -356,6 +360,14 @@ export class SurfaceMode {
   }))(this);
 
   /** Leva a câmera até um tile (x, linha). */
+  /** O coletivo sobre o mapa quando o jogador pediu: refeito a cada dois passos do relógio, não a cada quadro. */
+  private mapaColetivo(): MapaDoColetivo | null {
+    if (!this.coletivoNoMapa) return null;
+    const tick = this.driver.tick;
+    if (!this.mapaDoColetivo || Math.abs(tick - this.mapaDoColetivo.tick) >= 2) this.mapaDoColetivo = { tick, data: this.engine.debug.mapa() };
+    return this.mapaDoColetivo.data;
+  }
+
   goTo(x: number, row: number): void {
     this.view.goTo(x, row);
   }
@@ -395,6 +407,8 @@ export class SurfaceMode {
 
   private buildUi(): void {
     const key = keyLabel;
+    // No mundo generativo a janela de assentamentos é a Humanidade (a gente toda, sem vila).
+    const generativo = this.engine.debug.mundoGen() !== null;
     this.root.innerHTML = `
       <canvas class="wb-terr" data-terr></canvas>
       <div class="wb-labels" data-l></div>
@@ -404,7 +418,7 @@ export class SurfaceMode {
         <div class="wb-stats" data-s></div>
         <div class="wb-clock" data-clock></div>
         <div class="wb-menu">
-          ${WINDOWS.map(([id, label]) => `<button class="wb-back wb-ib" data-w="${id}" title="${plain(label)}">${svgIcon(WINDOW_ICONS[id])}</button>`).join('')}
+          ${WINDOWS.map(([id, label]) => `<button class="wb-back wb-ib" data-w="${id}" title="${generativo && id === 'settlements' ? 'Humanidade' : plain(label)}">${svgIcon(generativo && id === 'settlements' ? 'users' : WINDOW_ICONS[id])}</button>`).join('')}
           <button class="wb-back wb-ib" data-a="help" title="Controles (H)">${svgIcon('help')}</button>
         </div>
       </div>
@@ -458,7 +472,7 @@ export class SurfaceMode {
     const view = this.view;
     const redraw = () => (this.dirty = true);
     this.toast = new Toast(q('[data-toast]'));
-    this.windows = new Windows(root, this.icons, this.settings, this.state.knownSpecies, this.params.id, this.state.probes);
+    this.windows = new Windows(root, this.icons, this.settings, this.state.knownSpecies, this.params.id, this.state.probes, { coletivo: () => this.engine.debug.coletivo(), mundoGen: () => this.engine.debug.mundoGen(), noMapa: () => this.coletivoNoMapa });
     this.vwin = new SettlementView(root, this.icons);
     // Consumidores da fila de eventos do motor (Observer): avisos dos acontecimentos, a janela do assentamento e as
     // setas das colônias e das famílias que se mudam.
@@ -482,9 +496,9 @@ export class SurfaceMode {
           else this.sel.setHighlight(null);
         }),
     });
-    this.sheet = new CreatureSheet(q('[data-sheet]'), this.sel, this.icons, { say: (t) => this.toast.say(t), mente: (i) => this.engine.debug.mente(i) });
+    this.sheet = new CreatureSheet(q('[data-sheet]'), this.sel, this.icons, { say: (t) => this.toast.say(t), mente: (i) => this.engine.debug.mente(i), agora: (i) => this.engine.debug.agora(i) });
     this.info = new InfoCard(q('[data-i]'), view, this.sel, this.weather, this.sites, this.sheet);
-    this.panel = new SidePanel(root, this.settings, () => this.driver.speed, () => this.raster.version);
+    this.panel = new SidePanel(root, this.settings, () => this.driver.speed, () => this.raster.version, () => this.engine.debug.mundoGen());
     this.minimap = new Minimap(q<HTMLCanvasElement>('[data-mini]'), view, () => this.raster.canvas());
     this.labels = new Labels(q('[data-l]'));
     this.overlay = new MapOverlay(q<HTMLCanvasElement>('[data-terr]'), eco, view, this.sel, this.settings, this.weather, this.fx, this.sites, this.trails);
@@ -568,6 +582,11 @@ export class SurfaceMode {
     const eco = this.eco;
     const speed = el.closest<HTMLElement>('[data-speed]');
     if (speed) this.driver.setSpeed(Number(speed.dataset.speed));
+    if (el.closest('[data-mapa-coletivo]')) {
+      this.coletivoNoMapa = !this.coletivoNoMapa;
+      this.mapaDoColetivo = null;
+      this.windows.invalidate();
+    }
     const go = el.closest<HTMLElement>('[data-go]');
     if (go) {
       const [x, y] = go.dataset.go!.split(',').map(Number);
@@ -1007,7 +1026,7 @@ export class SurfaceMode {
     // Debug da mente generativa: o que a pessoa fixada percebe e para onde vai (só com ?debug).
     const mente = DEBUG && this.sel.creature >= 0 ? this.engine.debug.mente(this.sel.creature) : null;
     if (mente) this.overlay.drawMente(mente);
-    const coletivo = this.debug?.mapLayer();
+    const coletivo = this.debug?.mapLayer() ?? this.mapaColetivo();
     if (coletivo) this.overlay.drawColetivo(coletivo);
     view.center.x = cx;
     view.center.y = cy;
