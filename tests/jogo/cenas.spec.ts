@@ -1,4 +1,4 @@
-import { capturar, espaco, esperarImagem, esperarOrbita, esperarSemCortina, expect, superficie, test, usaWebGL } from './apoio';
+import { capturar, espaco, esperarImagem, esperarOrbita, esperarSemCortina, expect, primeiroJogo, superficie, test, usaWebGL } from './apoio';
 
 /** Simular até surgir a cidade leva cerca de 1 min numa máquina boa e bem mais num Chromium sem GPU de CI. */
 const CIDADE_MS = 600_000;
@@ -126,6 +126,7 @@ test.describe('?cena', () => {
   test('não mexe no save de verdade', async ({ page }) => {
     // Um jogo normal grava o save ao abrir.
     await page.goto('/');
+    await primeiroJogo(page);
     await expect(espaco(page)).toBeVisible();
     await expect.poll(() => lerSave(page)).toBeTruthy();
 

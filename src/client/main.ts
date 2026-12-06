@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { loadManifest, loadNames } from '../universe/loader';
-import { DEBUG } from './debug';
+import { DEBUG, GENERATIVA } from './debug';
 import { AdaptiveResolution } from './quality';
 import { SoftRenderer, webglAvailable, type GameRenderer } from './renderer';
 import { seedFor } from '../core/rng';
@@ -213,7 +213,7 @@ async function autosave(view?: ViewSnapshot): Promise<boolean> {
   }
 }
 
-function newState(manifest: GameState['manifest'], names: GameState['names']): GameState {
+function newState(manifest: GameState['manifest'], names: GameState['names'], mente?: GameState['mente']): GameState {
   const state: GameState = {
     manifest,
     names,
@@ -232,6 +232,8 @@ function newState(manifest: GameState['manifest'], names: GameState['names']): G
     knownSpecies: new Map(nativeSpecies(planetParams(SOL_PLANETS[2])).map((sp) => [sp.id, sp])),
     nav: createNavState(),
     probes: createProbeState(),
+    // `?mente=generativa` vale como ter escolhido a mente generativa no mundo novo.
+    ...(mente === 'generativa' || GENERATIVA ? { mente: 'generativa' as const } : {}),
   };
   const m = new THREE.Matrix4().lookAt(state.shipPos, new THREE.Vector3(), new THREE.Vector3(0, 0, 1));
   state.shipQuat.setFromRotationMatrix(m);
@@ -281,10 +283,11 @@ async function boot(): Promise<void> {
       } else ui.toast(r.status === 'empty' ? 'Ainda não há save.' : `Save não carregado: ${r.reason}`);
     },
     newWorld: async () => {
-      if (!confirm('Começar um mundo novo? O progresso salvo será apagado.')) return;
+      const choice = await ui.chooseNewWorld();
+      if (!choice) return;
       await saves.clear();
-      startFrom(newState(manifest, names), { mode: 'space' });
-      ui.toast('Mundo novo.');
+      startFrom(newState(manifest, names, choice === 'generativa' ? 'generativa' : undefined), { mode: 'space' });
+      ui.toast(choice === 'generativa' ? 'Mundo novo, com a mente generativa.' : 'Mundo novo.');
     },
   });
   if (notice) ui.toast(notice);
@@ -296,7 +299,13 @@ async function boot(): Promise<void> {
 
   loading.remove();
   if (loaded.status === 'ok') startFrom(loaded.state, loaded.view);
-  else startFrom(newState(manifest, names), { mode: 'space' });
+  else {
+    // O primeiro jogo (sem save) pergunta como pensam as pessoas, como o Mundo novo. Os endereços de teste e depuração
+    // (?debug, ?mente, ?cena já saiu acima) entram direto, para os scripts não esbarrarem na caixa.
+    const url = new URLSearchParams(location.search);
+    const choice = loaded.status === 'empty' && !url.has('debug') && !url.has('mente') ? await ui.chooseNewWorld(true) : null;
+    startFrom(newState(manifest, names, choice === 'generativa' ? 'generativa' : undefined), { mode: 'space' });
+  }
 }
 
 // `?debug`: atalho para entrar na Terra direto (captura de telas em tools/capture-settlements.mjs).

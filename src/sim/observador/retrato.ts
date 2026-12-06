@@ -10,7 +10,7 @@
  */
 import type { Ecosystem } from '../ecosystem';
 import { wrapDx } from '../settlement';
-import type { Coisa, PessoaGen } from '../generativa/tipos';
+import { GEN, type Coisa, type PessoaGen } from '../generativa/tipos';
 import { nomeDaLente, nomeDoAto, nomeDoHabito } from './nomes';
 
 export interface Agrupamento {
@@ -208,10 +208,40 @@ export function retrato(eco: Ecosystem, raio = 7): Agrupamento[] {
   return out.sort((a, b) => b.quantos - a.quantos || a.membros[0] - b.membros[0]);
 }
 
-/** O mundo generativo numa linha (para a sonda e o topo do painel). */
-export function resumoDoMundo(eco: Ecosystem): string {
+/** O mundo generativo em números, para o painel do jogador e o resumo: só contagem, sem rótulo. */
+export interface NumerosDoMundo {
+  /** Do ciclo da pessoa: o hemisfério norte está no verão, outono, inverno ou primavera (o sul, no oposto). */
+  estacao: 'verão' | 'outono' | 'inverno' | 'primavera';
+  gente: number;
+  criancas: number;
+  gravidas: number;
+  nascidos: number;
+  mortos: number;
+  abates: number;
+  abatesGrandes: number;
+  abatesJuntos: number;
+  montes: number;
+  abrigos: number;
+  fogos: number;
+  guardado: number;
+  plantas: number;
+  /** Por pessoa: crenças aprendidas (fora o instinto, com confiança), lentes e hábitos. */
+  saber: number;
+  lentes: number;
+  habitos: number;
+  /** As primeiras vezes mais recentes, quando quem lê pediu (o painel do jogador). */
+  primeiras?: Primeira[];
+}
+
+/** A estação do norte no ciclo da pessoa (o sul tem a oposta). */
+export function estacaoDoNorte(eco: Ecosystem): NumerosDoMundo['estacao'] {
+  const fase = ((eco.year * eco.yearSpan) / GEN.estacao) % 1;
+  return fase < 0.125 || fase >= 0.875 ? 'verão' : fase < 0.375 ? 'outono' : fase < 0.625 ? 'inverno' : 'primavera';
+}
+
+export function numerosDoMundo(eco: Ecosystem): NumerosDoMundo | null {
   const g = eco.gen;
-  if (!g) return 'mundo sem o modelo generativo';
+  if (!g) return null;
   const gente = pessoasGen(eco);
   let criancas = 0;
   let saber = 0;
@@ -236,8 +266,34 @@ export function resumoDoMundo(eco: Ecosystem): string {
     if (c.planta >= 1 || c.broto > 0) plantas++;
   }
   const q = Math.max(1, gente.length);
+  return {
+    estacao: estacaoDoNorte(eco),
+    gente: gente.length,
+    criancas,
+    gravidas,
+    nascidos: g.conta.nascidos,
+    mortos: g.conta.mortos,
+    abates: g.conta.abates ?? 0,
+    abatesGrandes: g.conta.abatesGrandes ?? 0,
+    abatesJuntos: g.conta.abatesJuntos ?? 0,
+    montes: g.coisas.length,
+    abrigos,
+    fogos,
+    guardado,
+    plantas,
+    saber: saber / q,
+    lentes: lentes / q,
+    habitos: habitos / q,
+  };
+}
+
+/** O mundo generativo numa linha (para a sonda e o topo do painel). */
+export function resumoDoMundo(eco: Ecosystem): string {
+  const n = numerosDoMundo(eco);
+  if (!n) return 'mundo sem o modelo generativo';
   const f = (x: number) => x.toFixed(1).replace('.', ',');
-  return `gente ${gente.length} (${criancas} pequenos, ${gravidas} grávidas), nascidos ${g.conta.nascidos}, mortos ${g.conta.mortos}; montes ${g.coisas.length}, abrigos ${abrigos}, fogos ${fogos}, guardado ${f(guardado)}, plantas ${plantas}; por pessoa: ${f(saber / q)} crenças aprendidas, ${f(lentes / q)} lentes, ${f(habitos / q)} hábitos`;
+  const caca = n.abates ? `; bichos abatidos ${n.abates} (${n.abatesGrandes} grandes, ${n.abatesJuntos} com outros batendo junto)` : '';
+  return `${n.estacao} no norte; gente ${n.gente} (${n.criancas} pequenos, ${n.gravidas} grávidas), nascidos ${n.nascidos}, mortos ${n.mortos}${caca}; montes ${n.montes}, abrigos ${n.abrigos}, fogos ${n.fogos}, guardado ${f(n.guardado)}, plantas ${n.plantas}; por pessoa: ${f(n.saber)} crenças aprendidas, ${f(n.lentes)} lentes, ${f(n.habitos)} hábitos`;
 }
 
 export interface Primeira {
@@ -258,30 +314,47 @@ export function primeirasVezes(eco: Ecosystem): Primeira[] {
   const g = eco.gen;
   const m = mem(eco);
   if (!g) return m.primeiras;
-  const nota = (k: string, oque: string, quem: number, x: number, y: number) => {
+  // O ano sai do próprio mundo quando ele guarda (a lente, o costume e a crença sabem quando nasceram; o monte, quando
+  // foi posto): o observador pode começar a olhar depois (a nave fora, o pôr em dia num Worker, um save carregado) e
+  // ainda assim pôr cada primeira vez no ano em que aconteceu. Sem nada guardado, vale o ano em que viu.
+  let novas = false;
+  const nota = (k: string, oque: string, quem: number, x: number, y: number, ano = eco.year) => {
     if (m.vistas.has(k)) return;
     m.vistas.add(k);
-    m.primeiras.push({ ano: eco.year, oque, quem, x, y });
+    m.primeiras.push({ ano: Math.min(ano, eco.year), oque, quem, x, y });
+    novas = true;
+  };
+  /**
+   * Quando a pessoa fez `verbo` (num alvo com uma destas tags) pela primeira vez: a crença vivida mais antiga ou a
+   * tentativa mais antiga que ela ainda lembra (a crença de nascença não diz quando foi usada).
+   */
+  const desde = (p: PessoaGen, verbo: string, tags?: string[]) => {
+    let ano = eco.year;
+    const vale = (k: string) => k.startsWith(`${verbo}|`) && (!tags || tags.includes(k.slice(verbo.length + 1)));
+    for (const [k, c] of Object.entries(p.crencas)) if (c.o.tipo === 'vivido' && vale(k)) ano = Math.min(ano, c.o.em);
+    for (const r of p.linha) if (r.fim === 'feito' && vale(r.chave)) ano = Math.min(ano, r.em);
+    return ano;
   };
   for (const c of g.coisas) {
-    if (abrigo(c) >= 0.5) nota('abrigo', 'um monte de galhos e pedras que cobre alguém', c.de, c.x, c.y);
-    if (c.fogo > 0) nota('fogo', 'um fogo aceso', c.de, c.x, c.y);
-    if ((c.m.comida ?? 0) + (c.m.carne ?? 0) >= 3) nota('guardado', 'comida juntada num lugar', c.de, c.x, c.y);
-    if (c.planta >= 1) nota('planta', 'planta nascida de semente deixada na terra', c.de, c.x, c.y);
-    if ((c.m.tronco ?? 0) >= 1) nota('tronco', 'uma árvore derrubada com lasca', c.de, c.x, c.y);
+    if (abrigo(c) >= 0.5) nota('abrigo', 'um monte de galhos e pedras que cobre alguém', c.de, c.x, c.y, c.em);
+    if (c.fogo > 0) nota('fogo', 'um fogo aceso', c.de, c.x, c.y, c.em);
+    if ((c.m.comida ?? 0) + (c.m.carne ?? 0) >= 3) nota('guardado', 'comida juntada num lugar', c.de, c.x, c.y, c.em);
+    if (c.planta >= 1) nota('planta', 'planta nascida de semente deixada na terra', c.de, c.x, c.y, c.em);
+    if ((c.m.tronco ?? 0) >= 1) nota('tronco', 'uma árvore derrubada com lasca', c.de, c.x, c.y, c.em);
   }
   for (const { i, uid, p } of pessoasGen(eco)) {
-    if (p.mao?.que === 'lasca') nota('lasca', 'uma lasca de pedra na mão', uid, eco.x[i], eco.y[i]);
-    for (const l of p.lentes) nota(`lente:${l.v}|${l.c}`, `alguém passou a ver que ${nomeDaLente(l)}`, uid, eco.x[i], eco.y[i]);
-    for (const h of p.habitos) nota(`habito:${h.passos.join('>')}`, `virou costume: ${nomeDoHabito(h)}`, uid, eco.x[i], eco.y[i]);
-    if (p.conta.deu > 0) nota('dar', 'alguém deu algo a alguém', uid, eco.x[i], eco.y[i]);
-    if (p.conta.bateu > 0) nota('bater', 'alguém bateu em alguém', uid, eco.x[i], eco.y[i]);
+    if (p.mao?.que === 'lasca') nota('lasca', 'uma lasca de pedra na mão', uid, eco.x[i], eco.y[i], desde(p, 'bater', ['pedra']));
+    for (const l of p.lentes) nota(`lente:${l.v}|${l.c}`, `alguém passou a ver que ${nomeDaLente(l)}`, uid, eco.x[i], eco.y[i], l.o.em);
+    for (const h of p.habitos) nota(`habito:${h.passos.join('>')}`, `virou costume: ${nomeDoHabito(h)}`, uid, eco.x[i], eco.y[i], h.o.em);
+    if (p.conta.deu > 0) nota('dar', 'alguém deu algo a alguém', uid, eco.x[i], eco.y[i], desde(p, 'dar'));
+    if (p.conta.bateu > 0) nota('bater', 'alguém bateu em alguém', uid, eco.x[i], eco.y[i], desde(p, 'bater', ['gente', 'estranho', 'amigo', 'desafeto', 'crianca', 'bebe', 'filho', 'dormindo', 'parente', 'carregaComida', 'armado']));
     if (p.seguidores >= 3) nota('seguido', 'três ou mais seguindo a mesma pessoa', uid, eco.x[i], eco.y[i]);
-    if ((p.conta.tomou ?? 0) > 0) nota('tomar', 'alguém tomou algo da mão de outro', uid, eco.x[i], eco.y[i]);
+    if ((p.conta.tomou ?? 0) > 0) nota('tomar', 'alguém tomou algo da mão de outro', uid, eco.x[i], eco.y[i], desde(p, 'pegar', ['carregaComida', 'armado']));
     if ((p.conta.travessias ?? 0) > 0) nota('travessia', 'alguém atravessou água agarrado a um tronco', uid, eco.x[i], eco.y[i]);
     if (p.mao?.que === 'tronco') nota('troncoNaMao', 'alguém carregando um tronco', uid, eco.x[i], eco.y[i]);
     if (p.lugares.some((l) => l.bem >= 3)) nota('lugar', 'alguém com um lugar onde viveu bem muitas vezes', uid, eco.x[i], eco.y[i]);
   }
+  if (novas) m.primeiras.sort((a, b) => a.ano - b.ano);
   return m.primeiras;
 }
 

@@ -34,6 +34,14 @@ export const MAPA_MS = 120_000;
 /** A barra de comandos do espaço: aparece quando o modo abriu (a `.space-hud` em si não tem tamanho). */
 export const espaco = (page: Page) => page.locator('.space-hud .hud-help');
 export const orbita = (page: Page) => page.locator('.space-hud .hud-orbit');
+/**
+ * O primeiro jogo, sem save, pergunta como pensam as pessoas antes de abrir o espaço (com ?debug ou ?mente não pergunta).
+ * Responde como um jogador e espera a caixa sumir.
+ */
+export async function primeiroJogo(page: Page, mente: 'vilas' | 'generativa' = 'vilas'): Promise<void> {
+  await page.locator(`.new-world [data-nw="${mente}"]`).click();
+  await expect(page.locator('.new-world')).toHaveCount(0);
+}
 /** O botão de voltar à órbita só existe depois que o mapa da superfície ficou pronto e o laço começou. */
 export const superficie = (page: Page) => page.locator('.surface-hud:not(.fusing) [data-a="back"]');
 

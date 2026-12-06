@@ -1,4 +1,4 @@
-import { capturar, espaco, esperarImagem, esperarOrbita, esperarSemCortina, expect, MAPA_MS, orbita, superficie, test, usaWebGL } from './apoio';
+import { capturar, espaco, primeiroJogo, esperarImagem, esperarOrbita, esperarSemCortina, expect, MAPA_MS, orbita, superficie, test, usaWebGL } from './apoio';
 
 const MODOS = [
   { nome: 'WebGL', endereco: '/', webgl: true },
@@ -9,6 +9,7 @@ for (const { nome, endereco, webgl } of MODOS) {
   test.describe(nome, () => {
     test('da órbita da Terra à superfície e de volta', async ({ page }, info) => {
       await page.goto(endereco);
+      await primeiroJogo(page);
       await expect(espaco(page)).toBeVisible();
       await esperarSemCortina(page);
       expect(await usaWebGL(page), 'o renderizador esperado').toBe(webgl);
@@ -43,6 +44,7 @@ for (const { nome, endereco, webgl } of MODOS) {
 
     test('clicar captura o mouse, e descer à superfície o solta', async ({ page }) => {
       await page.goto(endereco);
+      await primeiroJogo(page);
       await expect(espaco(page)).toBeVisible();
       await page.keyboard.press('Digit1');
       await esperarOrbita(page, 'Terra');
