@@ -112,7 +112,27 @@ function gradeDaGente(): Variante[] {
   return out;
 }
 
+/** O que mudou contra a briga à toa e o bicho bravo (`GRADE=perigo`), cada parte desligada sozinha. */
+function gradeDoPerigo(): Variante[] {
+  const dois = { diasPorAno: 2, rebrota: GEN.rebrota / 2, estacao: 2 * GEN.dia };
+  const casos: [string, Variante['gen']][] = [
+    ['tudo ligado', {}],
+    ['sem conhecer', { conhecer: 0 }],
+    ['sem susto', { susto: 0 }],
+    ['sem risco no corte', { riscoNoCorte: 0 }],
+    ['sem saliência', { saliente: 0 }],
+    ['nada disso', { conhecer: 0, susto: 0, riscoNoCorte: 0, saliente: 0 }],
+  ];
+  const out: Variante[] = [];
+  for (const [nome, gen] of casos) {
+    out.push({ nome: `1 dia: ${nome}`, descricao: '', gen });
+    out.push({ nome: `2 dias: ${nome}`, descricao: '', gen: { ...gen, ...dois } });
+  }
+  return out;
+}
+
 function variantes(): Variante[] {
+  if (env.GRADE === 'perigo') return gradeDoPerigo();
   if (env.GRADE === 'gente') return gradeDaGente();
   if (env.GRADE === 'tempo') return gradeDoTempo();
   if (env.GRADE === 'longe') return gradeDoLonge();

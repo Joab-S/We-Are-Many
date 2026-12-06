@@ -28,7 +28,7 @@ import { wrapDx } from '../settlement';
 import { elderAge } from '../eco/helpers';
 import { GESTURE } from '../eco/constants';
 import { tileHash } from '../../procgen/surface';
-import { aprender, contextualizar, creditar, encadear, esperaTer, esquecer, falharHabito, lembrarAto, lembrarLugar, porVerbo, prever, principais, valor, vencer, type Previsao } from './crencas';
+import { aprender, conhecer, contextualizar, creditar, encadear, esperaTer, esquecer, falharHabito, lembrarAto, lembrarLugar, porVerbo, prever, principais, valor, vencer, type Previsao } from './crencas';
 import { novoMundoGen, type Efeito, type Percepto } from './fisica';
 import { isWater } from '../eco/tiles';
 import { GEN, MATERIAIS, N, NI, TAG_DO_MATERIAL, VERBO, VERBOS, VI, zeros, type Habito, type Material, type PessoaGen, type Verbo } from './tipos';
@@ -106,6 +106,9 @@ export interface MenteGen {
   gente: number;
   perigo: number;
   fogo: number;
+  /** O bicho bravo mais perto agora (0 a 1, como `perigo`), visto a cada `GEN.susto` segundos, e quando se olhou. */
+  bravo: number;
+  vigia: number;
   detalhe: number;
   /** Longe da tela: as opções do último pensamento que ainda não foram feitas, quando ele foi, e o que havia na mão. */
   fila: Opcao[];
@@ -121,6 +124,12 @@ export interface MenteGen {
   geradas: number;
   /** Behaviors já montados, por verbo (ou hábito): o gerador reescreve os números em vez de criar tudo de novo a cada pensamento. */
   pool: Map<number, Behavior[]>;
+}
+
+/** O perigo de um bicho bravo a `d` tiles: inteiro de perto (o bote), caindo até a borda da vista. */
+function proximidade(d: number, vista: number = GEN.vista): number {
+  if (!Number.isFinite(d)) return 0;
+  return d < 2.5 ? 1 : Math.max(0.25, 1 - (d - 2.5) / Math.max(1, vista - 2.5));
 }
 
 /** O cérebro do IAUS com a lista de decisões escrita pelo gerador (o resto do núcleo é o mesmo). */
@@ -198,7 +207,7 @@ export const genMentePart = {
         return [];
       },
     });
-    m = { uid, i, pessoa, brain, perceptos: [], ctx: {}, u: zeros(), opcoes: [], porChave: new Map(), ato: null, goal: null, path: null, pathGoal: -1, pathAge: 0, best: Infinity, stall: 0, walked: 0, gente: 0, perigo: 0, fogo: 0, detalhe: 0, fila: [], pensouEm: -Infinity, maoNoPensar: '', feita: '', poupou: 0, naAgua: 0, pensou: 0, geradas: 0, pool: new Map() };
+    m = { uid, i, pessoa, brain, perceptos: [], ctx: {}, u: zeros(), opcoes: [], porChave: new Map(), ato: null, goal: null, path: null, pathGoal: -1, pathAge: 0, best: Infinity, stall: 0, walked: 0, gente: 0, perigo: 0, fogo: 0, bravo: 0, vigia: 0, detalhe: 0, fila: [], pensouEm: -Infinity, maoNoPensar: '', feita: '', poupou: 0, naAgua: 0, pensou: 0, geradas: 0, pool: new Map() };
     const mente = m;
     pessoa.corpo = { agir: (_acao, ctx, dt) => eco.genAgir(mente, ctx, dt) };
     brain.onDecisionChanged = (_b, _from, to) => {
@@ -261,6 +270,18 @@ export const genMentePart = {
         this.y[i] = this.y[k];
       }
     }
+    // O susto: o bicho bravo que chega perto se nota na hora, sem esperar o próximo pensamento. Notar não é decidir: o
+    // que fazer com ele (fugir, enfrentar, seguir bebendo) continua sendo a conta de sempre, pelo que a pessoa sabe.
+    m.vigia -= dt;
+    if (GEN.susto > 0 && m.vigia <= 0) {
+      m.vigia = GEN.susto;
+      m.bravo = this.genBravoPerto(i);
+      if (m.bravo > m.perigo + 0.2) {
+        m.fila.length = 0;
+        m.pensouEm = -Infinity;
+        m.brain.interrupt();
+      }
+    }
     // Longe da tela, o ato que já está sendo feito no lugar (dormir, comer, cortar) vai até o fim sem a pessoa pensar de
     // novo a cada pouco: é o ato longo, que poupa o pensamento onde ninguém olha.
     m.brain.setThinkInterval(m.detalhe ? GEN.pensar : GEN.pensarLonge * (m.ato?.fase === 'fazer' ? GEN.atoLongo : 1));
@@ -311,7 +332,7 @@ export const genMentePart = {
     if (n[NI.frio] > 0.5) this.energy[i] -= 0.006 * n[NI.frio] * dt;
     if (p.ferida > 0) p.ferida = Math.max(0, p.ferida - (dt / 90) * (m.goal ? 1 : 2));
     n[NI.dor] = Math.min(1, p.ferida);
-    this.genMordida(i, p, m.perigo, m.gente, m.fogo);
+    this.genMordida(i, p, m.bravo, m.gente, m.fogo);
     const escuro = 0.35 * noite * (m.gente > 0 ? 0.3 : 1) * (m.fogo > 0 ? 0.3 : 1) * (abrigo > 0.5 ? 0.5 : 1);
     const medo = Math.max(m.perigo, escuro, 0.5 * p.ferida);
     n[NI.medo] = rumo(medo, n[NI.medo], dt, medo > n[NI.medo] ? 0.8 : 5);
@@ -377,6 +398,15 @@ export const genMentePart = {
    * pedra, alto), os montes, as pessoas e os bichos, os lugares de que lembra e o desconhecido. Vê mais longe no
    * alto, menos no mato fechado e à noite. Longe da tela, olha o terreno de dois em dois tiles.
    */
+  /** O quanto o bicho bravo mais perto ameaça agora (0 a 1): o mesmo número que o olhar dá, só que de perto e barato. */
+  genBravoPerto(this: Ecosystem, i: number): number {
+    let d = Infinity;
+    this.forEachNear(this.x[i], this.y[i], GEN.sustoRaio, (j, dx, dy) => {
+      if (this.species[this.kind[j]].kind === 'predator') d = Math.min(d, Math.hypot(dx, dy));
+    });
+    return proximidade(d);
+  },
+
   genPerceber(this: Ecosystem, i: number, p: PessoaGen, m: MenteGen): Percepto[] {
     const map = this.map;
     const w = map.width;
@@ -503,9 +533,11 @@ export const genMentePart = {
     }
     m.gente = perto;
     m.perigo = 0;
+    m.bravo = 0;
     if (bravo >= 0) {
-      const prox = bravoD < 2.5 ? 1 : Math.max(0.25, 1 - (bravoD - 2.5) / Math.max(1, vista - 2.5));
+      const prox = proximidade(bravoD, vista);
       m.perigo = prox;
+      m.bravo = prox;
       out.push({ id: this.uid[bravo], tipo: 'animal', x: x0 + wrapDx(this.x[bravo] - x0, w), y: this.y[bravo], dist: bravoD, tags: { animal: 1, perigoso: prox, carne: 0.6 }, t: -1, j: bravo, coisa: 0, k: -1 });
     }
     presas.sort((a, b) => a.d - b.d || a.j - b.j);
@@ -873,7 +905,9 @@ export const genMentePart = {
     const emCurso = m.brain.currentKey;
     for (let k = 0; k < ideias.length; k++) {
       const { v, a, r } = ideias[k];
-      if (k >= limite && `${9000 + VI[v]}:${a.id}` !== emCurso) continue;
+      // O que ameaça salta aos olhos: as ideias sobre o bicho bravo (fugir dele, enfrentá-lo) sempre entram na conta. O
+      // que fazer com ele continua sendo a conta de sempre.
+      if (k >= limite && `${9000 + VI[v]}:${a.id}` !== emCurso && !(GEN.saliente && a.tags.perigoso)) continue;
       // O perigo em volta do alvo (o próprio alvo não conta quando a ideia é fugir dele ou enfrentá-lo).
       let perigo = 0;
       for (const b of perceptos) if (b.tags.perigoso && b !== a && Math.hypot(b.x - a.x, b.y - a.y) < 4) perigo = Math.max(perigo, b.tags.perigoso);
@@ -898,8 +932,10 @@ export const genMentePart = {
       ops.push({ v, a, habito: h, tags: this.genTagsDoAto(v, a, mao), prev: { e: h.e.slice(), lente: zeros(), c: Math.min(1, h.n / 5), tag }, porNec, lente: 0, adiante: 0, outro: 0, cadeia: h.passos.slice(1).join(' → '), beneficio: ben, conf: Math.min(1, h.n / 5), custo: lim(a.dist / (GEN.vista * 2.2) + 0.15 * h.passos.length), risco: 0, cortada: false, behavior: null, chave: h.passos.join('>') });
     }
     m.pensou++;
-    // O corte barato: as K melhores pelo benefício vão ao IAUS; as outras ficam (esmaecidas) só para o debug.
-    ops.sort((x, y) => y.beneficio - x.beneficio || VI[x.v] - VI[y.v] || y.a.id - x.a.id);
+    // O corte barato: as K melhores pelo benefício, descontado o risco (o que vale pouco onde o bicho está não passa na
+    // frente do que é seguro), vão ao IAUS; as outras ficam (esmaecidas) só para o debug.
+    const liquido = (o: Opcao) => o.beneficio * (1 - GEN.riscoNoCorte * o.risco);
+    ops.sort((x, y) => liquido(y) - liquido(x) || VI[x.v] - VI[y.v] || y.a.id - x.a.id);
     const K = m.detalhe ? GEN.K : GEN.KLonge;
     let dentro = 0;
     const usados = new Map<number, number>();
@@ -1050,6 +1086,7 @@ export const genMentePart = {
     if (adiado) {
       lembrarAto(p, ef!.ref, v, ef!.pos.length ? ef!.pos : principais(tags, 2).map((t) => t[0]), this.year);
       if (ganhos.length) aprender(p, v, tags, esperado, esperado, GEN.aprende, o, ganhos);
+      else if (GEN.conhecer) conhecer(p, v, tags, GEN.aprende * GEN.conhecer, o);
     } else surpresa = aprender(p, v, tags, esperado, real, ok ? GEN.aprende : GEN.aprende * 0.6, o, ganhos);
     if (ok) {
       if (ef!.rendeu && ef!.ref) creditar(p, ef!.ref, real, this.year);

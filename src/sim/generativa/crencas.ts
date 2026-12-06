@@ -196,6 +196,19 @@ export function aprender(p: PessoaGen, v: Verbo, tags: Record<string, number>, e
 }
 
 /**
+ * Fiz e nada veio agora (o veredito do que rende fica para depois): o que se espera não muda, mas a pessoa passa a
+ * conhecer o ato. Sem isto, o que nunca dá resultado na hora continua "novo" para sempre e segue distraindo do tédio.
+ */
+export function conhecer(p: PessoaGen, v: Verbo, tags: Record<string, number>, passo: number, o: Origem): void {
+  for (const [t] of principais(tags)) {
+    const k = chave(v, t);
+    const cr = (p.crencas[k] ??= { e: zeros(), c: 0, o, n: 0 });
+    cr.c += (1 - cr.c) * 0.3 * Math.min(1, passo / GEN.aprende);
+    cr.n++;
+  }
+}
+
+/**
  * A conta das lentes: a surpresa de `v` (o real menos o que as crenças previam), separada por "esta tag estava
  * por perto" ou não. Quando os dois lados têm amostras e diferem, nasce (ou se ajusta) a lente; quando a diferença
  * some, a lente some junto. O mecanismo não conhece nenhuma lente pelo nome.

@@ -105,6 +105,19 @@ Antes, com o ano de 12 s, cada dia vivido levava 5 anos do mundo e a pessoa fazi
 
 Quem vê alguém precisando (com fome, ferido, um bebê) e pode dar comida ou cuidar dele espera que o outro fique melhor, e isso conta como benefício para quem dá (`outroDe` em `genPensar`, `GEN.empatia`). Quanto conta depende do jeito (gentileza menos ganância), do parentesco (mais o apego à família) e do laço (amigo soma, desafeto tira). Só entra o que se vê no outro. No painel F3 aparece como "o alívio do outro".
 
+## Conhecer o que não rende na hora
+
+Bater em alguém, dar, mexer numa coisa: quando nada vem na hora, o veredito do que o ato rende fica para depois (`creditar`). Antes, a pessoa também não contava o ato como conhecido, e o que nunca rende na hora seguia "novo" para sempre: distraía do tédio a cada vez (o gosto pelo novo) e virava briga à toa, de mão vazia e sem fome, sobretudo entre crianças. Agora o ato feito sobe a confiança da crença sem mudar o que se espera dele (`conhecer`, `GEN.conhecer`). Quem bate por um motivo (tomar o que o outro tem, se defender) continua batendo; quem batia por novidade para. No laboratório, as brigas caíram dois terços e as crianças mortas em briga, de 13 para 3 (vale, 6 sementes, 20 anos).
+
+## O bicho bravo
+
+- **Notar não é pensar.** A cada `GEN.susto` segundos a pessoa nota o bicho bravo mais perto (até `GEN.sustoRaio` tiles), mesmo no meio de um ato e longe da tela. Se ele chegou mais perto do que ela sabia, ela pensa de novo na hora (`genBravoPerto`). Antes, a percepção só mudava quando ela pensava: em duas de cada três mordidas ela nem tinha visto o bicho chegar.
+- **A ameaça salta aos olhos.** As ideias sobre o bicho bravo (fugir dele, enfrentá-lo) sempre entram na conta, mesmo quando o corte barato deixaria de fora (`GEN.saliente`). O que fazer com ele continua sendo escolha dela: fugir, enfrentar ou seguir bebendo, pelo que ela sabe e sente.
+- **A mordida é da física.** Ela vem do bicho que está perto agora, não do que a pessoa viu da última vez.
+- Pesar o risco no corte barato (`GEN.riscoNoCorte`) foi testado e ficou desligado: as mortes por predador não caíam mais e a fome subia.
+
+No laboratório (vale, 8 sementes, 20 anos, ano de 1 dia): mortes por predador de 3,0 para 1,3, laços bons de 1,04 para 1,42 por pessoa, sobrevivência igual (91%). O custo subiu uns 25% (mais gente viva e o olhar de meio em meio segundo). Os números estão em `docs/lab/perigo-2026-12-06.md`.
+
 ## Longe da tela
 
 O mesmo modelo roda em qualquer distância. Longe (fora da vista da câmera, ou sem câmera, como nos testes) ele é mais grosso em três coisas:

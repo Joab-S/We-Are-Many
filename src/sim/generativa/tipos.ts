@@ -263,6 +263,14 @@ export const GEN = {
   /** Intervalo entre pensamentos (s) perto da tela e longe dela, e quantas opções passam ao IAUS. */
   pensar: 1,
   pensarLonge: 4,
+  /** De quanto em quanto tempo (s) e até onde (tiles) a pessoa nota um bicho bravo chegando, mesmo sem pensar. */
+  susto: 0.5,
+  sustoRaio: 5,
+  /** O que o bicho bravo pesa no corte barato (0 = corte só pelo benefício) e se as ideias sobre ele sempre entram. */
+  riscoNoCorte: 0,
+  saliente: 1,
+  /** Fiz e nada veio na hora: o quanto isso conta como conhecer o ato (0 = o ato segue novo até render). */
+  conhecer: 1,
   /**
    * Longe da tela, quantas vezes mais devagar pensa quem já está fazendo o ato no lugar (o ato longo). Com o ano de um
    * dia, pensar a cada 4 s longe da tela (era 2,5) e o dobro disso no meio de um ato poupam 30% do custo sem mudar quem
