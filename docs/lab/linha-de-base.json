@@ -1,0 +1,971 @@
+{
+ "variante": "base",
+ "config": {
+  "sementes": [
+   42,
+   7,
+   3
+  ],
+  "anos": 25,
+  "gente": 16,
+  "perto": false
+ },
+ "viver": {
+  "vale": {
+   "sobrevivencia": {
+    "media": 0.3541666666666667,
+    "desvio": 0.26020824993326663,
+    "n": 3
+   },
+   "populacao": {
+    "media": 1.125,
+    "desvio": 0.8267972847076845,
+    "n": 3
+   },
+   "nascidos": {
+    "media": 21,
+    "desvio": 6,
+    "n": 3
+   },
+   "mortesFome": {
+    "media": 18.333333333333332,
+    "desvio": 8.504900548115382,
+    "n": 3
+   },
+   "mortesPredador": {
+    "media": 0.6666666666666666,
+    "desvio": 1.1547005383792517,
+    "n": 3
+   },
+   "atosPorAno": {
+    "media": 4.148631848919693,
+    "desvio": 0.27977913064897897,
+    "n": 3
+   },
+   "atosLivresPorAno": {
+    "media": 1.59393225237175,
+    "desvio": 0.08462893334522761,
+    "n": 3
+   },
+   "tempoLivre": {
+    "media": 0.38352799716241043,
+    "desvio": 0.0334810636582848,
+    "n": 3
+   },
+   "andando": {
+    "media": 0.1900496046244996,
+    "desvio": 0.04861688773592868,
+    "n": 3
+   },
+   "satisfeito": {
+    "media": 0.2116168202633615,
+    "desvio": 0.07160160326346136,
+    "n": 3
+   },
+   "entediadoSatisfeito": {
+    "media": 0.03988054033988623,
+    "desvio": 0.015151445242873868,
+    "n": 3
+   },
+   "variedade": {
+    "media": 2.399430585448739,
+    "desvio": 0.04184081886216222,
+    "n": 3
+   },
+   "duracaoAto": {
+    "media": 2.7042886412290095,
+    "desvio": 0.1967592706264551,
+    "n": 3
+   },
+   "surpresaInicio": {
+    "media": 0.11673230020333207,
+    "desvio": 0.007449699099880366,
+    "n": 3
+   },
+   "surpresaFim": {
+    "media": 0.19957983157436165,
+    "desvio": 0.04749383246054697,
+    "n": 3
+   },
+   "aprendeu": {
+    "media": 18.675925925925927,
+    "desvio": 12.277662560210183,
+    "n": 3
+   },
+   "primeirasVezes": {
+    "media": 13,
+    "desvio": 4.58257569495584,
+    "n": 3
+   },
+   "social": {
+    "media": 0.05738570098649903,
+    "desvio": 0.011303420790589696,
+    "n": 3
+   },
+   "deuPorPessoa": {
+    "media": 0.25,
+    "desvio": 0.25,
+    "n": 3
+   },
+   "bateuPorPessoa": {
+    "media": 0.125,
+    "desvio": 0.07216878364870322,
+    "n": 3
+   },
+   "amigosPorPessoa": {
+    "media": 0.40740740740740744,
+    "desvio": 0.30754821630078466,
+    "n": 3
+   },
+   "maiorGrupo": {
+    "media": 16,
+    "desvio": 12.529964086141668,
+    "n": 3
+   },
+   "seguem": {
+    "media": 0,
+    "desvio": 0,
+    "n": 3
+   },
+   "abrigos": {
+    "media": 0.3333333333333333,
+    "desvio": 0.5773502691896258,
+    "n": 3
+   },
+   "guardado": {
+    "media": 0.24974063629031207,
+    "desvio": 0.43256347076940027,
+    "n": 3
+   },
+   "plantas": {
+    "media": 0.3333333333333333,
+    "desvio": 0.5773502691896258,
+    "n": 3
+   },
+   "msPorAno": {
+    "media": 122.31155494666666,
+    "desvio": 4.5429759492851876,
+    "n": 3
+   }
+  },
+  "seca": {
+   "sobrevivencia": {
+    "media": 0.16666666666666666,
+    "desvio": 0.23662118107501143,
+    "n": 3
+   },
+   "populacao": {
+    "media": 0.3541666666666667,
+    "desvio": 0.5051814855409226,
+    "n": 3
+   },
+   "nascidos": {
+    "media": 9.333333333333334,
+    "desvio": 4.163331998932265,
+    "n": 3
+   },
+   "mortesFome": {
+    "media": 19.666666666666668,
+    "desvio": 4.163331998932265,
+    "n": 3
+   },
+   "mortesPredador": {
+    "media": 0,
+    "desvio": 0,
+    "n": 3
+   },
+   "atosPorAno": {
+    "media": 4.210900424796853,
+    "desvio": 0.19354511208543781,
+    "n": 3
+   },
+   "atosLivresPorAno": {
+    "media": 1.5985066186016674,
+    "desvio": 0.05318936163221803,
+    "n": 3
+   },
+   "tempoLivre": {
+    "media": 0.36481852278258603,
+    "desvio": 0.016532788552838084,
+    "n": 3
+   },
+   "andando": {
+    "media": 0.18092522870232816,
+    "desvio": 0.01915152096476405,
+    "n": 3
+   },
+   "satisfeito": {
+    "media": 0.17389740010104074,
+    "desvio": 0.03353556571678397,
+    "n": 3
+   },
+   "entediadoSatisfeito": {
+    "media": 0.01967498069738421,
+    "desvio": 0.018738272441283513,
+    "n": 3
+   },
+   "variedade": {
+    "media": 2.4086878251430925,
+    "desvio": 0.06869134220151889,
+    "n": 3
+   },
+   "duracaoAto": {
+    "media": 2.6530856726290324,
+    "desvio": 0.14014516044588413,
+    "n": 3
+   },
+   "surpresaInicio": {
+    "media": 0.14702822713969058,
+    "desvio": 0.006497740826056164,
+    "n": 3
+   },
+   "surpresaFim": {
+    "media": 0.1619698360809735,
+    "desvio": 0.010159837270715797,
+    "n": 3
+   },
+   "aprendeu": {
+    "media": 8.680276057791538,
+    "desvio": 10.413935497716757,
+    "n": 3
+   },
+   "primeirasVezes": {
+    "media": 7,
+    "desvio": 2,
+    "n": 3
+   },
+   "social": {
+    "media": 0.03547035517335137,
+    "desvio": 0.011056409183538916,
+    "n": 3
+   },
+   "deuPorPessoa": {
+    "media": 0.05263157894736842,
+    "desvio": 0.09116056881941459,
+    "n": 3
+   },
+   "bateuPorPessoa": {
+    "media": 0.08771929824561403,
+    "desvio": 0.15193428136569098,
+    "n": 3
+   },
+   "amigosPorPessoa": {
+    "media": 0.10526315789473684,
+    "desvio": 0.18232113763882918,
+    "n": 3
+   },
+   "maiorGrupo": {
+    "media": 5.666666666666667,
+    "desvio": 8.082903768654761,
+    "n": 3
+   },
+   "seguem": {
+    "media": 0,
+    "desvio": 0,
+    "n": 3
+   },
+   "abrigos": {
+    "media": 0,
+    "desvio": 0,
+    "n": 3
+   },
+   "guardado": {
+    "media": 0.749302262409131,
+    "desvio": 0.9343169755131029,
+    "n": 3
+   },
+   "plantas": {
+    "media": 0,
+    "desvio": 0,
+    "n": 3
+   },
+   "msPorAno": {
+    "media": 89.30915932,
+    "desvio": 14.574476785381282,
+    "n": 3
+   }
+  },
+  "encontro": {
+   "sobrevivencia": {
+    "media": 0.625,
+    "desvio": 0.25,
+    "n": 3
+   },
+   "populacao": {
+    "media": 1.6041666666666667,
+    "desvio": 0.8485588272673459,
+    "n": 3
+   },
+   "nascidos": {
+    "media": 14,
+    "desvio": 4.58257569495584,
+    "n": 3
+   },
+   "mortesFome": {
+    "media": 9.333333333333334,
+    "desvio": 10.408329997330663,
+    "n": 3
+   },
+   "mortesPredador": {
+    "media": 0.3333333333333333,
+    "desvio": 0.5773502691896258,
+    "n": 3
+   },
+   "atosPorAno": {
+    "media": 4.15632200365834,
+    "desvio": 0.18551572681037343,
+    "n": 3
+   },
+   "atosLivresPorAno": {
+    "media": 1.8237250726147032,
+    "desvio": 0.06278694696413059,
+    "n": 3
+   },
+   "tempoLivre": {
+    "media": 0.46834716790498937,
+    "desvio": 0.024681641762085288,
+    "n": 3
+   },
+   "andando": {
+    "media": 0.2501051210354125,
+    "desvio": 0.0380166490295927,
+    "n": 3
+   },
+   "satisfeito": {
+    "media": 0.1949096223091369,
+    "desvio": 0.010558727091411228,
+    "n": 3
+   },
+   "entediadoSatisfeito": {
+    "media": 0.05156797050876039,
+    "desvio": 0.021363849357370998,
+    "n": 3
+   },
+   "variedade": {
+    "media": 2.4683063714793914,
+    "desvio": 0.04265210525262084,
+    "n": 3
+   },
+   "duracaoAto": {
+    "media": 2.6894556447623974,
+    "desvio": 0.14708404041485168,
+    "n": 3
+   },
+   "surpresaInicio": {
+    "media": 0.10167121110608103,
+    "desvio": 0.006502223597056346,
+    "n": 3
+   },
+   "surpresaFim": {
+    "media": 0.20050816627998122,
+    "desvio": 0.03364897425989732,
+    "n": 3
+   },
+   "aprendeu": {
+    "media": 28.714365344800125,
+    "desvio": 12.515738505815913,
+    "n": 3
+   },
+   "primeirasVezes": {
+    "media": 14,
+    "desvio": 8.717797887081348,
+    "n": 3
+   },
+   "social": {
+    "media": 0.04969896686016679,
+    "desvio": 0.009017611353964786,
+    "n": 3
+   },
+   "deuPorPessoa": {
+    "media": 0.2104634495938844,
+    "desvio": 0.15781512380211726,
+    "n": 3
+   },
+   "bateuPorPessoa": {
+    "media": 0.23578595317725756,
+    "desvio": 0.23037506932214655,
+    "n": 3
+   },
+   "amigosPorPessoa": {
+    "media": 0.6165790731008123,
+    "desvio": 0.5372355321141549,
+    "n": 3
+   },
+   "maiorGrupo": {
+    "media": 12.666666666666666,
+    "desvio": 7.023769168568493,
+    "n": 3
+   },
+   "seguem": {
+    "media": 0,
+    "desvio": 0,
+    "n": 3
+   },
+   "abrigos": {
+    "media": 0,
+    "desvio": 0,
+    "n": 3
+   },
+   "guardado": {
+    "media": 0.1529685068745107,
+    "desvio": 0.2649492258646016,
+    "n": 3
+   },
+   "plantas": {
+    "media": 0.6666666666666666,
+    "desvio": 0.5773502691896258,
+    "n": 3
+   },
+   "msPorAno": {
+    "media": 105.57444734666672,
+    "desvio": 18.427329471645805,
+    "n": 3
+   }
+  },
+  "predador": {
+   "sobrevivencia": {
+    "media": 0.25,
+    "desvio": 0.22534695471649932,
+    "n": 3
+   },
+   "populacao": {
+    "media": 0.8125,
+    "desvio": 0.5115845482420281,
+    "n": 3
+   },
+   "nascidos": {
+    "media": 19,
+    "desvio": 4.358898943540674,
+    "n": 3
+   },
+   "mortesFome": {
+    "media": 21.666666666666668,
+    "desvio": 4.509249752822894,
+    "n": 3
+   },
+   "mortesPredador": {
+    "media": 0.3333333333333333,
+    "desvio": 0.5773502691896258,
+    "n": 3
+   },
+   "atosPorAno": {
+    "media": 4.205400231272911,
+    "desvio": 0.35044578224178907,
+    "n": 3
+   },
+   "atosLivresPorAno": {
+    "media": 1.7304949878939635,
+    "desvio": 0.20081808458490255,
+    "n": 3
+   },
+   "tempoLivre": {
+    "media": 0.42186150829671015,
+    "desvio": 0.02651960585090427,
+    "n": 3
+   },
+   "andando": {
+    "media": 0.22581096743270815,
+    "desvio": 0.025209262083157477,
+    "n": 3
+   },
+   "satisfeito": {
+    "media": 0.19385223188724865,
+    "desvio": 0.07873303683093608,
+    "n": 3
+   },
+   "entediadoSatisfeito": {
+    "media": 0.039775246154466475,
+    "desvio": 0.0029508313336977423,
+    "n": 3
+   },
+   "variedade": {
+    "media": 2.4383766507775464,
+    "desvio": 0.11609593357427446,
+    "n": 3
+   },
+   "duracaoAto": {
+    "media": 2.6768598851157663,
+    "desvio": 0.25649755008877534,
+    "n": 3
+   },
+   "surpresaInicio": {
+    "media": 0.13427944801601494,
+    "desvio": 0.00705105337460663,
+    "n": 3
+   },
+   "surpresaFim": {
+    "media": 0.22004926591369936,
+    "desvio": 0.05858046027033579,
+    "n": 3
+   },
+   "aprendeu": {
+    "media": 13.484126984126982,
+    "desvio": 6.370564275731942,
+    "n": 3
+   },
+   "primeirasVezes": {
+    "media": 9.666666666666666,
+    "desvio": 2.3094010767585034,
+    "n": 3
+   },
+   "social": {
+    "media": 0.052679671952547476,
+    "desvio": 0.0049324883445176415,
+    "n": 3
+   },
+   "deuPorPessoa": {
+    "media": 0.0998075998075998,
+    "desvio": 0.049675381438239345,
+    "n": 3
+   },
+   "bateuPorPessoa": {
+    "media": 0.031024531024531024,
+    "desvio": 0.02688981984644188,
+    "n": 3
+   },
+   "amigosPorPessoa": {
+    "media": 0.25613275613275616,
+    "desvio": 0.09971599382144725,
+    "n": 3
+   },
+   "maiorGrupo": {
+    "media": 13,
+    "desvio": 8.18535277187245,
+    "n": 3
+   },
+   "seguem": {
+    "media": 0,
+    "desvio": 0,
+    "n": 3
+   },
+   "abrigos": {
+    "media": 0,
+    "desvio": 0,
+    "n": 3
+   },
+   "guardado": {
+    "media": 0,
+    "desvio": 0,
+    "n": 3
+   },
+   "plantas": {
+    "media": 1.3333333333333333,
+    "desvio": 1.5275252316519468,
+    "n": 3
+   },
+   "msPorAno": {
+    "media": 104.7387858533333,
+    "desvio": 16.968298115688256,
+    "n": 3
+   }
+  }
+ },
+ "gemeos": [
+  {
+   "traco": "courage",
+   "esperado": 0.3226946396066622,
+   "verbos": [
+    {
+     "verbo": "fugir",
+     "sinal": -1,
+     "pp": -0.5713233383142116,
+     "d": -0.6347434324620734
+    },
+    {
+     "verbo": "bater",
+     "sinal": 1,
+     "pp": 0.004782054984818615,
+     "d": 0.01064584675125104
+    }
+   ],
+   "maior": {
+    "verbo": "fugir",
+    "pp": -0.5713233383142116,
+    "d": -0.6347434324620734
+   }
+  },
+  {
+   "traco": "ambition",
+   "esperado": 0.20541995131200694,
+   "verbos": [
+    {
+     "verbo": "pedir",
+     "sinal": -1,
+     "pp": -0.2791482746833685,
+     "d": -0.3537680394036839
+    },
+    {
+     "verbo": "mostrar",
+     "sinal": 1,
+     "pp": 0.04567067475299827,
+     "d": 0.05707186322033
+    }
+   ],
+   "maior": {
+    "verbo": "pedir",
+    "pp": -0.2791482746833685,
+    "d": -0.3537680394036839
+   }
+  },
+  {
+   "traco": "diligence",
+   "esperado": 0.23033401927495686,
+   "verbos": [
+    {
+     "verbo": "empilhar",
+     "sinal": 1,
+     "pp": 0.005620503597122303,
+     "d": 0.20412414523193143
+    },
+    {
+     "verbo": "cavar",
+     "sinal": 1,
+     "pp": 0.17426934156280136,
+     "d": 0.48687791259293917
+    },
+    {
+     "verbo": "descansar",
+     "sinal": -1,
+     "pp": 0,
+     "d": 0
+    }
+   ],
+   "maior": {
+    "verbo": "cavar",
+    "pp": 0.17426934156280136,
+    "d": 0.48687791259293917
+   }
+  },
+  {
+   "traco": "sociability",
+   "esperado": 0.2322244799941154,
+   "verbos": [
+    {
+     "verbo": "falar",
+     "sinal": 1,
+     "pp": 0.40438475897220233,
+     "d": 0.4644489599882308
+    },
+    {
+     "verbo": "seguir",
+     "sinal": 1,
+     "pp": 0,
+     "d": 0
+    }
+   ],
+   "maior": {
+    "verbo": "falar",
+    "pp": 0.40438475897220233,
+    "d": 0.4644489599882308
+   }
+  },
+  {
+   "traco": "kindness",
+   "esperado": 0.10331591032962299,
+   "verbos": [
+    {
+     "verbo": "dar",
+     "sinal": 1,
+     "pp": 0.03756038685802306,
+     "d": 0.28581823600891615
+    },
+    {
+     "verbo": "bater",
+     "sinal": -1,
+     "pp": 0.030569988698903212,
+     "d": 0.07918641534967016
+    }
+   ],
+   "maior": {
+    "verbo": "beber",
+    "pp": 1.6197855090539115,
+    "d": 0.3886249542107165
+   }
+  },
+  {
+   "traco": "curiosity",
+   "esperado": 1.536214547657575,
+   "verbos": [
+    {
+     "verbo": "olhar",
+     "sinal": 1,
+     "pp": 3.186254829306867,
+     "d": 1.0795059425873377
+    },
+    {
+     "verbo": "andar",
+     "sinal": 1,
+     "pp": 17.646341264815536,
+     "d": 1.9929231527278124
+    }
+   ],
+   "maior": {
+    "verbo": "andar",
+    "pp": 17.646341264815536,
+    "d": 1.9929231527278124
+   }
+  },
+  {
+   "traco": "attachment",
+   "esperado": 0.6911861400133342,
+   "verbos": [
+    {
+     "verbo": "andar",
+     "sinal": -1,
+     "pp": -6.057302538826195,
+     "d": -0.6911861400133342
+    }
+   ],
+   "maior": {
+    "verbo": "andar",
+    "pp": -6.057302538826195,
+    "d": -0.6911861400133342
+   }
+  },
+  {
+   "traco": "greed",
+   "esperado": -0.01612809635164096,
+   "verbos": [
+    {
+     "verbo": "pegar",
+     "sinal": 1,
+     "pp": 0.07107525481414236,
+     "d": 0.0693810041640407
+    },
+    {
+     "verbo": "dar",
+     "sinal": -1,
+     "pp": 0.012974725906614781,
+     "d": 0.10163719686732262
+    }
+   ],
+   "maior": {
+    "verbo": "abrigar",
+    "pp": -0.3630667808428749,
+    "d": -0.48246558711498305
+   }
+  },
+  {
+   "traco": "patience",
+   "esperado": 0,
+   "verbos": [
+    {
+     "verbo": "descansar",
+     "sinal": 1,
+     "pp": 0,
+     "d": 0
+    }
+   ],
+   "maior": {
+    "verbo": "andar",
+    "pp": 0,
+    "d": 0
+   }
+  },
+  {
+   "traco": "faith",
+   "esperado": -0.004932976896444986,
+   "verbos": [
+    {
+     "verbo": "falar",
+     "sinal": 1,
+     "pp": -0.003152576562952215,
+     "d": -0.004932976896444986
+    }
+   ],
+   "maior": {
+    "verbo": "dar",
+    "pp": -0.042553491590859645,
+    "d": -0.2672458979354836
+   }
+  },
+  {
+   "traco": "loyalty",
+   "esperado": 0,
+   "verbos": [
+    {
+     "verbo": "seguir",
+     "sinal": 1,
+     "pp": 0,
+     "d": 0
+    }
+   ],
+   "maior": {
+    "verbo": "andar",
+    "pp": 0,
+    "d": 0
+   }
+  },
+  {
+   "traco": "familism",
+   "esperado": 0.5358762781465458,
+   "verbos": [
+    {
+     "verbo": "cuidar",
+     "sinal": 1,
+     "pp": 1.0150410378088974,
+     "d": 0.19887503814252908
+    },
+    {
+     "verbo": "acasalar",
+     "sinal": 1,
+     "pp": 3.5893753288685297,
+     "d": 0.8728775181505626
+    }
+   ],
+   "maior": {
+    "verbo": "acasalar",
+    "pp": 3.5893753288685297,
+    "d": 0.8728775181505626
+   }
+  },
+  {
+   "traco": "aggression",
+   "esperado": 0.31134834085460505,
+   "verbos": [
+    {
+     "verbo": "bater",
+     "sinal": 1,
+     "pp": 0.08416035900198018,
+     "d": 0.31134834085460505
+    }
+   ],
+   "maior": {
+    "verbo": "bater",
+    "pp": 0.08416035900198018,
+    "d": 0.31134834085460505
+   }
+  },
+  {
+   "traco": "charisma",
+   "esperado": 0.19456146119881457,
+   "verbos": [
+    {
+     "verbo": "mostrar",
+     "sinal": 1,
+     "pp": 0.49989611097384,
+     "d": 0.5806897620385876
+    },
+    {
+     "verbo": "falar",
+     "sinal": 1,
+     "pp": -0.20245720822419777,
+     "d": -0.19156683964095844
+    }
+   ],
+   "maior": {
+    "verbo": "mostrar",
+    "pp": 0.49989611097384,
+    "d": 0.5806897620385876
+   }
+  },
+  {
+   "traco": "dexterity",
+   "esperado": 0,
+   "verbos": [
+    {
+     "verbo": "acender",
+     "sinal": 1,
+     "pp": 0,
+     "d": 0
+    },
+    {
+     "verbo": "cortar",
+     "sinal": 1,
+     "pp": 0,
+     "d": 0
+    }
+   ],
+   "maior": {
+    "verbo": "dormir",
+    "pp": -0.028786709533977495,
+    "d": -0.014071369469772665
+   }
+  },
+  {
+   "traco": "strength",
+   "esperado": -0.014975489831848064,
+   "verbos": [
+    {
+     "verbo": "cortar",
+     "sinal": 1,
+     "pp": 0,
+     "d": 0
+    },
+    {
+     "verbo": "carregar",
+     "sinal": 1,
+     "pp": -0.029415347876313343,
+     "d": -0.02995097966369613
+    }
+   ],
+   "maior": {
+    "verbo": "descansar",
+    "pp": 0.06668374465227485,
+    "d": 0.28437013674453726
+   }
+  }
+ ],
+ "arquetipos": {
+  "acerto": 0.09259259259259259,
+  "acaso": 0.1111111111111111,
+  "pessoas": 54,
+  "correlacao": 0.028339019130494216,
+  "porArquetipo": [
+   {
+    "nome": "neutro",
+    "acertos": 0,
+    "total": 6,
+    "livre": "acasalar 6,6%"
+   },
+   {
+    "nome": "curioso",
+    "acertos": 3,
+    "total": 6,
+    "livre": "acasalar 10,6%"
+   },
+   {
+    "nome": "caseiro",
+    "acertos": 2,
+    "total": 6,
+    "livre": "acasalar 10,8%"
+   },
+   {
+    "nome": "generoso",
+    "acertos": 0,
+    "total": 6,
+    "livre": "acasalar 9,4%"
+   },
+   {
+    "nome": "ganancioso",
+    "acertos": 0,
+    "total": 6,
+    "livre": "acasalar 7,6%"
+   },
+   {
+    "nome": "briguento",
+    "acertos": 0,
+    "total": 6,
+    "livre": "acasalar 9,9%"
+   },
+   {
+    "nome": "medroso",
+    "acertos": 0,
+    "total": 6,
+    "livre": "acasalar 10,8%"
+   },
+   {
+    "nome": "sociavel",
+    "acertos": 0,
+    "total": 6,
+    "livre": "acasalar 8,7%"
+   },
+   {
+    "nome": "ambicioso",
+    "acertos": 0,
+    "total": 6,
+    "livre": "acasalar 10,7%"
+   }
+  ]
+ }
+}
