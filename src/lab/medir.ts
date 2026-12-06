@@ -3,7 +3,7 @@
  * para a simulação (o mesmo mundo, medido ou não, dá o mesmo resultado).
  */
 import { bondWith } from '../IAUS/npc/pessoa/relations';
-import { NI, VERBOS, type Verbo } from '../sim/generativa/tipos';
+import { GEN, NI, VERBOS, type Verbo } from '../sim/generativa/tipos';
 import { numerosDoMundo, pessoasGen, primeirasVezes, retrato } from '../sim/observador/retrato';
 import { lerTracos } from './arquetipos';
 import type { Mundo } from './cenarios';
@@ -66,7 +66,7 @@ export interface Corrida {
 
 export interface OpcoesCorrida {
   anos: number;
-  /** Segundos de um ano (o jogo usa 12). */
+  /** Segundos de um ano. Sem isto, o ano do mundo generativo no jogo (`dia × diasPorAno` da variante). */
   anoSegundos?: number;
   /** Câmera em cima do grupo (a mente pensa no detalhe de perto) ou ninguém olhando. */
   perto?: boolean;
@@ -78,7 +78,7 @@ const PASSO = 0.25;
 
 export function rodar(mundo: Mundo, op: OpcoesCorrida): Corrida {
   const { eco } = mundo;
-  eco.yearSpan = op.anoSegundos ?? 12;
+  eco.yearSpan = op.anoSegundos ?? GEN.dia * GEN.diasPorAno;
   if (op.perto) eco.focus = { x: mundo.x, y: mundo.y, r: 40 };
   const postoDe = new Map(mundo.postos.map((u, k) => [u, k]));
   const por = new Map<number, PessoaMedida & { ultimo: unknown }>();

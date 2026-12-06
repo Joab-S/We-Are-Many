@@ -43,6 +43,8 @@ export class SidePanel extends HudComponent {
     private readonly mapVersion: () => number,
     /** O mundo generativo em números, pela fachada do motor (null num mundo de vilas). */
     private readonly mundoGen: () => NumerosDoMundo | null = () => null,
+    /** Segundos de um ano do planeta a 1x (o mundo generativo tem o ano mais longo), pela fachada do motor. */
+    private readonly anoSegundos: () => number = () => REAL_YEAR_SECONDS,
   ) {
     super(150);
     this.clock = new HtmlSlot(root.querySelector<HTMLElement>('[data-clock]')!);
@@ -96,7 +98,7 @@ export class SidePanel extends HudComponent {
         .join('')}
       ${events.length ? `<div class="wb-section">Acontecimentos</div>${events.map((e) => `<button class="wb-log"${e.x >= 0 ? ` data-go="${e.x.toFixed(1)},${e.y.toFixed(1)}"` : ''}><span class="wb-yr">${Math.floor(e.year)}</span> ${Ecosystem.describe(e)}</button>`).join('')}<button class="wb-goto" data-open="chronicle">Crônica completa…</button>` : ''}`);
     this.updateStats(eco, now);
-    const yrSec = Number((REAL_YEAR_SECONDS / Math.max(1, SPEEDS[speed])).toFixed(1));
+    const yrSec = Number((this.anoSegundos() / Math.max(1, SPEEDS[speed])).toFixed(1));
     const text = `terra ${this.landPct}% · vegetação ${this.lifePct}% · 1 ano = ${yrSec} s`;
     if (this.stats.textContent !== text) this.stats.textContent = text;
   }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { earthParams, seedPlanet } from '../calibrate';
 import { pessoasGen } from '../observador/retrato';
-import { GEN } from './tipos';
+import { ANO_DA_MENTE, GEN } from './tipos';
 
 /**
  * A física que pede cooperação e planejamento sem dizer para cooperar nem planejar: as estações no relógio da pessoa
@@ -21,9 +21,11 @@ describe('estações no relógio da pessoa', () => {
     eco.year = 0;
     expect(eco.genInverno(norte)).toBeLessThan(0.01);
     expect(eco.genInverno(sul)).toBeGreaterThan(0.5);
-    // Meio ciclo depois (o ano do mundo é outro relógio: a estação dura muitos anos dele).
+    // Meio ciclo depois. A estação anda no relógio da pessoa (o ciclo inteiro cabe no ano da mente), não no ano do
+    // mundo, que é outro relógio e bem mais curto.
     eco.year = GEN.estacao / 2 / eco.yearSpan;
-    expect(GEN.estacao).toBeGreaterThan(10 * eco.yearSpan);
+    expect(GEN.estacao).toBeLessThanOrEqual(ANO_DA_MENTE);
+    expect(GEN.estacao).toBeGreaterThan(5 * eco.yearSpan);
     expect(eco.genInverno(norte)).toBeGreaterThan(0.5);
     expect(eco.genInverno(sul)).toBeLessThan(0.01);
     expect(eco.genInverno(equador)).toBeLessThan(eco.genInverno(norte) * 0.5);

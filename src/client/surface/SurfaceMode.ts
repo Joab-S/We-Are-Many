@@ -49,6 +49,7 @@ import { downloadLegends } from './hud/legends';
 import { SPECIMEN_HOLD, specimensAboard, storeSpecimen, takeSpecimen } from '../../explore/probes';
 import { EARTH_ID } from '../../sim/species';
 import { GENERATIVA, GENERATIVA_GENTE } from '../debug';
+import { ANO_DA_MENTE } from '../../sim/generativa/tipos';
 import { buildTools, DEBUG, plain, REAL_YEAR_SECONDS, SETTLEMENT_TAB_ICONS, TAB_ICONS, TABS, WINDOW_ICONS, WINDOWS, type FxKind, type Tab, type Tool, type ToolContext, type Win } from './tools';
 
 /** Folga (tiles) do recorte das criaturas pela grade: o desenho interpolado fica a até 3 tiles da posição atual. */
@@ -226,13 +227,16 @@ export class SurfaceMode {
     clearSignals(state.nav, this.params.id);
 
     // O motor: o mundo salvo (ou já visitado) ou um novo, com as espécies nativas, que passam a ser
-    // conhecidas (podem ser levadas a outros planetas). O ano na tela dura REAL_YEAR_SECONDS.
+    // conhecidas (podem ser levadas a outros planetas). O ano na tela dura REAL_YEAR_SECONDS (ANO_DA_MENTE no generativo).
     const seed = seedFor(`${this.params.id}:life`);
     const saved = state.ecosystems.get(this.params.id);
     const natives = saved ? [] : nativeSpecies(this.params, map.life?.attempt ?? 0);
     if (DEBUG && !saved) for (const line of map.life?.notes ?? []) console.info(line);
     for (const sp of natives) state.knownSpecies.set(sp.id, sp);
-    this.engine = createEngine(map, saved ? { seed, eco: saved, yearSpan: REAL_YEAR_SECONDS } : { seed, species: natives, yearSpan: REAL_YEAR_SECONDS, notes: map.life?.notes, generativa: state.mente === 'generativa' || GENERATIVA ? GENERATIVA_GENTE : undefined });
+    // O mundo generativo tem o ano mais longo: um dia vivido por ano (ANO_DA_MENTE), para a pessoa ter tempo de viver.
+    const generativa = saved ? !!saved.gen : state.mente === 'generativa' || GENERATIVA;
+    const yearSpan = generativa ? ANO_DA_MENTE : REAL_YEAR_SECONDS;
+    this.engine = createEngine(map, saved ? { seed, eco: saved, yearSpan } : { seed, species: natives, yearSpan, notes: map.life?.notes, generativa: generativa ? GENERATIVA_GENTE : undefined });
     const eco = ecosystemOf(this.engine);
     if (!saved) state.ecosystems.set(this.params.id, eco);
     this.eco = eco;
@@ -498,7 +502,7 @@ export class SurfaceMode {
     });
     this.sheet = new CreatureSheet(q('[data-sheet]'), this.sel, this.icons, { say: (t) => this.toast.say(t), mente: (i) => this.engine.debug.mente(i), agora: (i) => this.engine.debug.agora(i) });
     this.info = new InfoCard(q('[data-i]'), view, this.sel, this.weather, this.sites, this.sheet);
-    this.panel = new SidePanel(root, this.settings, () => this.driver.speed, () => this.raster.version, () => this.engine.debug.mundoGen());
+    this.panel = new SidePanel(root, this.settings, () => this.driver.speed, () => this.raster.version, () => this.engine.debug.mundoGen(), () => this.engine.view.yearSpan);
     this.minimap = new Minimap(q<HTMLCanvasElement>('[data-mini]'), view, () => this.raster.canvas());
     this.labels = new Labels(q('[data-l]'));
     this.overlay = new MapOverlay(q<HTMLCanvasElement>('[data-terr]'), eco, view, this.sel, this.settings, this.weather, this.fx, this.sites, this.trails);

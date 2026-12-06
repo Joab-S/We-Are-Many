@@ -28,7 +28,8 @@ export interface Variante {
 
 export const VARIANTES: Record<string, Variante> = {
   base: { nome: 'base', descricao: 'A mente como está na development' },
-  'ano-2-dias': { nome: 'ano-2-dias', descricao: 'O ano com 2 dias vividos (120 s), sem mexer em mais nada', anoSegundos: 120 },
+  'ano-2-dias': { nome: 'ano-2-dias', descricao: 'O ano com 2 dias vividos (120 s), com o mato rebrotando nos mesmos dias', gen: { diasPorAno: 2, rebrota: 0.9, estacao: 120 } },
+  'mente-antiga': { nome: 'mente-antiga', descricao: 'A mente de antes do ano longo: ano de 12 s, ritmo 4, bocado 0,3, rebrota 18 anos, sem o alívio do outro', anoSegundos: 12, gen: { ritmo: 4, bocado: 0.3, rebrota: 18, estacao: 120, empatia: 0 } },
 };
 
 /** Roda `f` com os números da variante no modelo e devolve tudo como estava depois. */

@@ -57,6 +57,8 @@ export interface Opcao {
   /** A parte das lentes e a do que a pessoa espera conseguir depois (encadeando até três passos). */
   lente: number;
   adiante: number;
+  /** O alívio que a pessoa espera dar a outra (o que ela vê nela: fome, ferida, colo), pesado pelo jeito e pelo laço. */
+  outro: number;
   cadeia: string;
   beneficio: number;
   conf: number;
@@ -259,7 +261,9 @@ export const genMentePart = {
         this.y[i] = this.y[k];
       }
     }
-    m.brain.setThinkInterval(m.detalhe ? GEN.pensar : GEN.pensarLonge);
+    // Longe da tela, o ato que já está sendo feito no lugar (dormir, comer, cortar) vai até o fim sem a pessoa pensar de
+    // novo a cada pouco: é o ato longo, que poupa o pensamento onde ninguém olha.
+    m.brain.setThinkInterval(m.detalhe ? GEN.pensar : GEN.pensarLonge * (m.ato?.fase === 'fazer' ? GEN.atoLongo : 1));
     m.brain.update(dt);
     if (!this.alive[i]) return 0;
     const cur = m.brain.currentDecision;
@@ -694,6 +698,22 @@ export const genMentePart = {
     const u = (m.u = this.genUrgencias(i, p));
     const cur = this.traits[i * TRAIT_COUNT + TRAITS.indexOf('curiosity')] / 10;
     const coragem = this.traits[i * TRAIT_COUNT + TRAITS.indexOf('courage')] / 10;
+    const tr = (k: (typeof TRAITS)[number]) => this.traits[i * TRAIT_COUNT + TRAITS.indexOf(k)] / 10;
+    const gentil = tr('kindness');
+    const ganancia = tr('greed');
+    const familia = tr('familism');
+    // O alívio do outro: quem dá comida a quem tem fome, ou cuida de quem precisa, espera que o outro fique melhor, como
+    // ficaria ele mesmo. Quanto isso vale para quem dá depende do jeito (gentileza menos ganância), do parentesco (com o
+    // apego à família) e do laço. Só conta o que se vê no outro; nada aqui diz a ninguém o que fazer.
+    const outroDe = (v: Verbo, a: Percepto, mao: Material | null): number => {
+      if (a.tipo !== 'pessoa' || (v !== 'dar' && v !== 'cuidar')) return 0;
+      const t = a.tags;
+      const comida = v === 'cuidar' || mao === 'comida' || mao === 'carne';
+      const precisa = Math.max(comida ? (t.comFome ?? 0) : 0, v === 'cuidar' ? Math.max(t.bebe ?? 0, 0.5 * (t.ferido ?? 0)) : 0.3 * (t.ferido ?? 0));
+      if (precisa <= 0) return 0;
+      const quer = lim(0.15 + 0.6 * gentil - 0.5 * ganancia + (t.parente ? 0.4 + 0.4 * familia : 0) + 0.4 * (t.amigo ?? 0) - 0.6 * (t.desafeto ?? 0), 0, 1.5);
+      return GEN.empatia * quer * precisa * 0.5;
+    };
     vencer(p, this.year);
     esquecer(p, (m.detalhe ? GEN.pensar : GEN.pensarLonge) / this.yearSpan);
     // Quanto vale passar a ver uma coisa com a tag `t`, ou passar a ter `mat` na mão: o melhor que as crenças dizem
@@ -808,7 +828,8 @@ export const genMentePart = {
           }
         }
       }
-      return { tags, prev, e, direto, adiante, cadeia, total: direto + adiante };
+      const outro = prof === 0 ? outroDe(v, a, mao) : 0;
+      return { tags, prev, e, direto, adiante, cadeia, outro, total: direto + adiante + outro };
     };
     const mao = p.mao?.que ?? null;
     const ops: Opcao[] = [];
@@ -834,6 +855,8 @@ export const genMentePart = {
             break;
           }
         }
+        // Quem vê alguém precisando sabe avaliar o que dar ou cuidar faria por ele, mesmo sem ter feito antes.
+        if (!sabe && outroDe(v, a, mao) > 0) sabe = true;
         if (sabe) ideias.push({ v, a, r: avaliar(v, a, mao, 0) });
         else novas.push({ v, a });
       }
@@ -862,7 +885,7 @@ export const genMentePart = {
       }
       const custo = lim(a.dist / (GEN.vista * 2.2) + VERBO[v].tempo / 25 + (p.colo || p.gravida ? a.dist / 30 : 0));
       const risco = v === 'fugir' ? 0 : lim(Math.max(perigo, v === 'bater' ? (a.tags.perigoso ?? 0) * 0.8 + (a.tags.forte ?? 0) * 0.5 : 0) * (0.4 + medo) * (1 - 0.4 * coragem));
-      ops.push({ v, a, habito: null, tags: r.tags, prev: r.prev, porNec, lente, adiante: r.adiante, cadeia: r.cadeia, beneficio: r.total, conf: r.prev.c, custo, risco, cortada: false, behavior: null, chave: `${v}|${r.prev.tag}` });
+      ops.push({ v, a, habito: null, tags: r.tags, prev: r.prev, porNec, lente, adiante: r.adiante, outro: r.outro, cadeia: r.cadeia, beneficio: r.total, conf: r.prev.c, custo, risco, cortada: false, behavior: null, chave: `${v}|${r.prev.tag}` });
     }
     // Hábitos: a sequência que já rendeu é uma opção só, se o primeiro passo cabe agora.
     for (const h of p.habitos) {
@@ -872,7 +895,7 @@ export const genMentePart = {
       const porNec = zeros();
       for (let n = 0; n < N; n++) porNec[n] = -u[n] * Math.max(h.e[n], -nec[n]);
       const ben = vale(h.e);
-      ops.push({ v, a, habito: h, tags: this.genTagsDoAto(v, a, mao), prev: { e: h.e.slice(), lente: zeros(), c: Math.min(1, h.n / 5), tag }, porNec, lente: 0, adiante: 0, cadeia: h.passos.slice(1).join(' → '), beneficio: ben, conf: Math.min(1, h.n / 5), custo: lim(a.dist / (GEN.vista * 2.2) + 0.15 * h.passos.length), risco: 0, cortada: false, behavior: null, chave: h.passos.join('>') });
+      ops.push({ v, a, habito: h, tags: this.genTagsDoAto(v, a, mao), prev: { e: h.e.slice(), lente: zeros(), c: Math.min(1, h.n / 5), tag }, porNec, lente: 0, adiante: 0, outro: 0, cadeia: h.passos.slice(1).join(' → '), beneficio: ben, conf: Math.min(1, h.n / 5), custo: lim(a.dist / (GEN.vista * 2.2) + 0.15 * h.passos.length), risco: 0, cortada: false, behavior: null, chave: h.passos.join('>') });
     }
     m.pensou++;
     // O corte barato: as K melhores pelo benefício vão ao IAUS; as outras ficam (esmaecidas) só para o debug.

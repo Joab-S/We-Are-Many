@@ -3,6 +3,10 @@ import { catchUpWorld, lostYears, UNWATCHED, type CatchUpResult, type Runner } f
 import type { GameState } from '../state';
 import { runInWorker } from './engineWorker';
 import { REAL_YEAR_SECONDS } from './tools';
+import { ANO_DA_MENTE } from '../../sim/generativa/tipos';
+
+/** Segundos reais de um ano do planeta na tela: o mundo generativo tem o ano mais longo (o yearSpan não vai no save). */
+const anoNaTela = (world: { gen: unknown }): number => (world.gen ? ANO_DA_MENTE : REAL_YEAR_SECONDS);
 
 /** O que o pôr em dia lê e troca no estado do jogo. */
 export type CatchUpState = Pick<GameState, 'time' | 'leftAt' | 'ecosystems' | 'surfaces' | 'replays'>;
@@ -21,7 +25,8 @@ const running = new Map<object, Promise<CatchUpResult | null>>();
 
 /** Quantos anos o planeta perdeu. Sem mundo, não há o que pôr em dia. */
 export function yearsToCatchUp(state: CatchUpState, id: string): number {
-  return state.ecosystems.has(id) && state.surfaces.has(id) ? lostYears(state.time, state.leftAt.get(id), REAL_YEAR_SECONDS) : 0;
+  const world = state.ecosystems.get(id);
+  return world && state.surfaces.has(id) ? lostYears(state.time, state.leftAt.get(id), anoNaTela(world)) : 0;
 }
 
 /**
@@ -45,7 +50,7 @@ export function catchUpPlanet(state: CatchUpState, id: string, opts: CatchUpOpti
     .then((r) => {
       state.ecosystems.set(id, r.eco);
       state.surfaces.set(id, r.map);
-      state.leftAt.set(id, opts.slice ? (state.leftAt.get(id) ?? startedAt) + r.yearsRun * REAL_YEAR_SECONDS : startedAt);
+      state.leftAt.set(id, opts.slice ? (state.leftAt.get(id) ?? startedAt) + r.yearsRun * anoNaTela(world) : startedAt);
       if (record) {
         record.tick += r.steps;
         record.log.push({ tick: record.tick, cmd: r.note });
