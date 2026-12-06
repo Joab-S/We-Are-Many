@@ -430,7 +430,7 @@ Mapeado às fases do [REQUISITOS.md](REQUISITOS.md#8-plano-de-desenvolvimento-po
 
 ### 16.1 Próximos requisitos (backlog da vida, 20/10/2026)
 
-O que falta, juntando os itens **Parcial** e **Fase N** acima e os requisitos novos que a implementação gerou. A ordem geral com o resto do jogo está no [REQUISITOS.md, seção 8.1](REQUISITOS.md#81-backlog-revisado-em-20102026-próximos-passos).
+O que falta, juntando os itens **Parcial** e **Fase N** acima e os requisitos novos que a implementação gerou. A ordem geral com o resto do jogo está no [REQUISITOS.md, seção 8.1](REQUISITOS.md#81-backlog-revisado-em-06122026-próximos-passos).
 
 | ID | Requisito | Fase | Origem |
 |---|---|---|---|
