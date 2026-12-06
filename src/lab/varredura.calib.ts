@@ -1,0 +1,126 @@
+/**
+ * Varredura de parâmetros do Laboratório da Vida: cada número do modelo pela metade e em dobro (um de cada vez), mais
+ * algumas combinações para o ano mais longo, nas sementes de treino. Serve para achar o que mexe em quê antes de mudar
+ * a mente. O resultado vai para lab-resultados/ (fora do git).
+ *
+ *   npm run lab:varredura                    tudo num processo só
+ *   PARTE=0 TOTAL=4 npm run lab:varredura    um quarto das variantes (rode as quatro partes em paralelo)
+ *   JUNTAR=1 npm run lab:varredura           junta as partes e escreve lab-resultados/varredura.md
+ */
+import { it } from 'vitest';
+import type { Trait } from '../IAUS/npc/pessoa/traits';
+import { GEN } from '../sim/generativa/tipos';
+import { comVariante, experimentoArquetipos, experimentoGemeos, experimentoViver, SEMENTES_TREINO, type Variante } from './experimentos';
+
+declare const process: { env: Record<string, string | undefined> };
+interface Fs {
+  readFileSync(p: URL, enc: 'utf8'): string;
+  writeFileSync(p: URL, s: string): void;
+  existsSync(p: URL): boolean;
+  mkdirSync(p: URL, o: { recursive: true }): void;
+}
+const env = process.env;
+const SAIDA = new URL('../../lab-resultados/', import.meta.url);
+
+/** Os valores testados de cada número (o da mente de hoje fica na base). */
+const VALORES: Partial<Record<keyof typeof GEN, number[]>> = {
+  jeito: [2, 3],
+  tracoNec: [0, 2],
+  janela: [0.7, 0.95],
+  topN: [1, 5],
+  ritmo: [2, 8],
+  rebrota: [6, 36],
+  bocado: [0.15, 0.6],
+  sede: [22, 90],
+  sono: [37, 150],
+  tedio: [35, 140],
+  solidao: [45, 180],
+  aprende: [0.17, 0.7],
+  esperanca: [0.15, 0.6],
+  adiante: [0.35, 0.9],
+  visto: [0.1, 0.6],
+  ouvido: [0.2, 0.8],
+};
+
+/** O ano mais longo com o mato rebrotando no mesmo tempo de relógio (o rebrotar está em anos). */
+const COMBINACOES: Variante[] = [
+  { nome: 'ano 60 s, rebrota 3,6', descricao: '1 dia por ano', anoSegundos: 60, gen: { rebrota: 3.6 } },
+  { nome: 'ano 120 s, rebrota 1,8', descricao: '2 dias por ano', anoSegundos: 120, gen: { rebrota: 1.8 } },
+  { nome: 'ano 120 s, rebrota 1,8, ritmo 8', descricao: '2 dias por ano, metade da fome', anoSegundos: 120, gen: { rebrota: 1.8, ritmo: 8 } },
+  { nome: 'jeito 3, tracoNec 2, janela 0,95', descricao: 'personalidade forte e escolha firme', gen: { jeito: 3, tracoNec: 2, janela: 0.95 } },
+];
+
+function variantes(): Variante[] {
+  const out: Variante[] = [{ nome: 'base', descricao: 'a mente de hoje' }];
+  for (const [k, vs] of Object.entries(VALORES)) for (const x of vs!) out.push({ nome: `${k} ${String(x).replace('.', ',')}`, descricao: `${k} de ${(GEN as Record<string, number>)[k]} para ${x}`, gen: { [k]: x } });
+  return [...out, ...COMBINACOES];
+}
+
+const TRACOS: Trait[] = ['kindness', 'sociability', 'greed', 'curiosity'];
+
+interface Linha {
+  nome: string;
+  m: Record<string, number>;
+}
+
+function medir(v: Variante, cfg: { sementes: number[]; anos: number; gente: number; relogio: () => number }): Linha {
+  const c = { ...cfg, perto: false };
+  const viver = experimentoViver(c, v, ['vale'])['vale'];
+  const gem = experimentoGemeos(c, v, TRACOS);
+  const arq = experimentoArquetipos(c, v);
+  const m: Record<string, number> = {};
+  for (const [k, x] of Object.entries(viver)) m[k] = x.media;
+  for (const g of gem) m[`d.${g.traco}`] = g.esperado;
+  m.efeitoMedio = gem.reduce((s, g) => s + g.esperado, 0) / gem.length;
+  m.acerto = arq.acerto;
+  m.correlacao = arq.correlacao;
+  return { nome: v.nome, m };
+}
+
+const COLUNAS: [string, string, (x: number) => string][] = [
+  ['sobrevivencia', 'Sobrevivem', (x) => `${Math.round(100 * x)}%`],
+  ['mortesFome', 'Fome', (x) => x.toFixed(1)],
+  ['satisfeito', 'Satisfeito', (x) => `${Math.round(100 * x)}%`],
+  ['atosLivresPorAno', 'Atos livres/ano', (x) => x.toFixed(1)],
+  ['social', 'Social', (x) => `${(100 * x).toFixed(1)}%`],
+  ['amigosPorPessoa', 'Laços bons', (x) => x.toFixed(2)],
+  ['efeitoMedio', 'd médio (4 traços)', (x) => x.toFixed(2)],
+  ['d.kindness', 'd gentileza', (x) => x.toFixed(2)],
+  ['d.sociability', 'd sociab.', (x) => x.toFixed(2)],
+  ['acerto', 'Acerto arquétipo', (x) => `${Math.round(100 * x)}%`],
+  ['msPorAno', 'ms/ano', (x) => x.toFixed(0)],
+];
+
+it('varredura de parâmetros', async () => {
+  const fsName = 'node:fs';
+  const fs = (await import(/* @vite-ignore */ fsName)) as Fs;
+  fs.mkdirSync(SAIDA, { recursive: true });
+  const total = Number(env.TOTAL ?? 1);
+  if (env.JUNTAR === '1') {
+    const linhas: Linha[] = [];
+    for (let k = 0; k < total; k++) {
+      const f = new URL(`varredura-${k}.json`, SAIDA);
+      if (fs.existsSync(f)) linhas.push(...(JSON.parse(fs.readFileSync(f, 'utf8')) as Linha[]));
+    }
+    const ordem = variantes().map((v) => v.nome);
+    linhas.sort((a, b) => ordem.indexOf(a.nome) - ordem.indexOf(b.nome));
+    const md = [
+      '| Variante | ' + COLUNAS.map((c) => c[1]).join(' | ') + ' |',
+      '| --- | ' + COLUNAS.map(() => '---').join(' | ') + ' |',
+      ...linhas.map((l) => `| ${l.nome} | ${COLUNAS.map(([k, , f]) => (Number.isFinite(l.m[k]) ? f(l.m[k]).replace('.', ',') : '—')).join(' | ')} |`),
+    ].join('\n');
+    fs.writeFileSync(new URL('varredura.md', SAIDA), md);
+    fs.writeFileSync(new URL('varredura.json', SAIDA), JSON.stringify(linhas, null, 1));
+    console.log(md);
+    return;
+  }
+  const parte = Number(env.PARTE ?? 0);
+  const cfg = { sementes: env.SEMENTES ? env.SEMENTES.split(',').map(Number) : SEMENTES_TREINO.slice(0, 3), anos: Number(env.ANOS ?? 20), gente: Number(env.GENTE ?? 16), relogio: () => performance.now() };
+  const minhas = variantes().filter((_, k) => k % total === parte);
+  const linhas: Linha[] = [];
+  for (const v of minhas) {
+    linhas.push(comVariante(v, () => medir(v, cfg)));
+    fs.writeFileSync(new URL(`varredura-${parte}.json`, SAIDA), JSON.stringify(linhas, null, 1));
+    console.log(`[${parte}] ${v.nome} pronta`);
+  }
+}, 7_200_000);

@@ -190,7 +190,7 @@ export const genMentePart = {
       thinkJitter: 0.2,
       idleThinkInterval: 0.3,
       rng: { next: () => eco.mindRnd() },
-      selection: { mode: SelectionMode.WeightedRandomTop, withinFractionOfBest: 0.85, topN: 3, stickWhenBest: true },
+      selection: { mode: SelectionMode.WeightedRandomTop, withinFractionOfBest: GEN.janela, topN: GEN.topN, stickWhenBest: true },
       perceive: () => {
         eco.genPensar(m!);
         return [];
@@ -342,7 +342,7 @@ export const genMentePart = {
 
   /** A urgência de cada necessidade agora: a curva (o que dói pouco quase não pesa) vezes o peso do jeito da pessoa. */
   genUrgencias(this: Ecosystem, i: number, p: PessoaGen): number[] {
-    const tr = (k: (typeof TRAITS)[number]) => this.traits[i * TRAIT_COUNT + TRAITS.indexOf(k)] / 10;
+    const tr = (k: (typeof TRAITS)[number]) => (GEN.tracoNec * this.traits[i * TRAIT_COUNT + TRAITS.indexOf(k)]) / 10;
     const peso: Record<string, number> = {
       fome: 1.3,
       sede: 1.3,
@@ -907,7 +907,7 @@ export const genMentePart = {
         ];
         const jeito = JEITO[o.v];
         if (jeito && !o.habito) {
-          const f = Math.abs(jeito[1]);
+          const f = Math.min(0.95, Math.abs(jeito[1]) * GEN.jeito);
           const mm = (2 * f) / (1 + f);
           const bb = (1 - f) / (1 + f);
           considera.push({ name: 'jeito', input: In.MyStat, curve: jeito[1] >= 0 ? linear(mm, bb) : linear(-mm, bb + mm), params: { stat: `tr.${jeito[0]}`, values: { [InputParameter.RangeMin]: -1, [InputParameter.RangeMax]: 1 } } });

@@ -9,6 +9,7 @@ import base from './vite.config.ts';
 const SIMULATED_WORLDS = [
   'src/sim/lifeTrial.test.ts',
   'src/sim/generativa/mundo.test.ts',
+  'src/lab/lab.test.ts',
   'src/client/surface/debugMente.test.ts',
   'src/client/surface/replay.test.ts',
   'src/client/surface/catchUp.test.ts',
