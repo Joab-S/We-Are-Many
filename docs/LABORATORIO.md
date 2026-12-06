@@ -15,6 +15,7 @@ O laboratório mede só a **mente generativa**, que é a base da mente única. A
 | Uma variante, comparada com a linha de base | `VARIANTE=ano-2-dias npm run lab` |
 | Rápido, enquanto mexe | `SEMENTES=treino ANOS=10 GENTE=10 TRACOS=kindness,sociability CENARIOS=vale npm run lab` (`TRACOS=nenhum` pula os gêmeos) |
 | Com a câmera em cima do grupo (detalhe de perto) | `PERTO=1 npm run lab` |
+| Varredura de parâmetros (cada número pela metade e em dobro) | `npm run lab:varredura`, ou em 4 partes paralelas com `PARTE=0..3 TOTAL=4` e depois `JUNTAR=1 TOTAL=4` (cerca de 15 min em 4 núcleos) |
 | Testes das contas | `npx vitest run src/lab` |
 
 Sem `GRAVAR`, o relatório vai para `lab-resultados/<variante>.md` e `.json`, fora do git. No PowerShell, defina as variáveis com `$env:VARIANTE="ano-2-dias"` antes do comando.
@@ -75,6 +76,19 @@ Uma variante é um conjunto de ajustes nos números do modelo (`GEN`) e na dura�
 | --- | --- |
 | `base` | A mente como está na `development` |
 | `ano-2-dias` | O ano com 120 s (2 dias vividos), sem mexer em mais nada: a primeira olhada no passo dos dois relógios |
+
+### Os botões da personalidade
+
+Para a varredura poder mexer no peso da personalidade, quatro números saíram do código para `GEN` (`src/sim/generativa/tipos.ts`). Com os valores de hoje a mente é a mesma.
+
+| Número | Hoje | O que faz |
+| --- | --- | --- |
+| `jeito` | 1 | Multiplica a força do traço de cada verbo (a consideração "jeito") |
+| `tracoNec` | 1 | Multiplica o quanto os traços mudam o peso das necessidades |
+| `janela` | 0,85 | Entram no sorteio as ideias que valem pelo menos isto da melhor |
+| `topN` | 3 | Quantas ideias, no máximo, entram no sorteio |
+
+A primeira varredura está em `docs/lab/varredura-2026-12-06.md`.
 
 ## Limites conhecidos
 

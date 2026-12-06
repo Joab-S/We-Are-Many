@@ -18,7 +18,8 @@
     "calibrar:planetas": "vitest run --config vitest.calib.config.ts src/sim/planetas.calib.ts",
     "calibrar:ajustar": "node tools/tune.mjs",
     "replay": "node tools/replay.mjs",
-    "lab": "vitest run --config vitest.calib.config.ts src/lab/lab.calib.ts"
+    "lab": "vitest run --config vitest.calib.config.ts src/lab/lab.calib.ts",
+    "lab:varredura": "vitest run --config vitest.calib.config.ts src/lab/varredura.calib.ts"
   },
   "dependencies": {
     "three": "^0.186.1"

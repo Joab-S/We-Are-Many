@@ -254,6 +254,16 @@ export const GEN = {
   pensarLonge: 2.5,
   K: 8,
   KLonge: 5,
+  /**
+   * O peso da personalidade (os botões do Laboratório da Vida, src/lab): `jeito` multiplica a força do traço de cada
+   * verbo, `tracoNec` multiplica o quanto os traços mudam o peso das necessidades, e `janela` e `topN` são o sorteio
+   * entre as melhores ideias (as que valem pelo menos `janela` da melhor, até `topN`). Com 1, 1, 0,85 e 3, a mente é a
+   * de sempre.
+   */
+  jeito: 1,
+  tracoNec: 1,
+  janela: 0.85,
+  topN: 3,
   /** Até onde se vê em campo aberto (tiles); no alto vê mais, no mato fechado e à noite menos. */
   vista: 9,
   /** Segundos para a sede, o sono, a solidão, o tédio, o sentido, o respeito e a vontade de par encherem do zero. */
