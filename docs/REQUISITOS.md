@@ -1,5 +1,6 @@
 # We Are Many: Documento de Requisitos e Plano de Desenvolvimento
 
+> Versão 0.5 · 06/12/2026 · situação revista contra a branch `development` (PR #60): física dos planetas, motor em Worker, pôr em dia, save com migração, mente das pessoas (seção 4.16) e backlog novo (seção 8.1); a visão ganhou o objetivo do jogador e o retrato de onde o jogo está (seções 1.1 e 1.2) e um pilar novo, "Mundos que vivem sozinhos"
 > Versão 0.4 · 20/10/2026 · revisão geral: cada requisito ganhou a sua situação (feito, parcial, a fazer), o documento ficou coerente com o que está na branch `development` e com todos os pedidos do Joab, entrou a regra de preservação (seção 0) com o [Registro de remoções](#13-registro-de-remoções), e o backlog das próximas fases foi refeito (seção 8.1)
 > Versões anteriores: 0.1 (requisitos iniciais), 0.2 (escala, controles, arte, base secreta, multiplayer e nomes), 0.3 (GUIA, velocidade revista e sondas de extração). Ver [Registro de decisões](#12-registro-de-decisões).
 > Jogo de navegador em three.js inspirado na temática de *Somos Legião, Somos Bob* (Dennis E. Taylor).
@@ -56,10 +57,24 @@ Este documento e o [REQUISITOS-VIDA.md](REQUISITOS-VIDA.md) registram tudo o que
 O ciclo central é:
 
 1. **Explorar**: navegar em 3D pela vizinhança estelar, vendo estrelas reais crescerem de pontos de luz até sistemas completos.
-2. **Coletar**: minerar anéis planetários, cinturões de asteroides e luas para obter recursos.
+2. **Coletar**: mandar sondas a planetas rochosos, anéis, cometas e destroços (e, mais adiante, cinturões de asteroides e luas) para obter recursos.
 3. **Replicar**: fabricar novas naves (cópias do jogador, cada uma com pequenas variações de personalidade) e equipamentos.
-4. **Transformar**: observar planetas, abrir a superfície numa visão 2D estilo WorldBox, terraformar e gerenciar espécies existentes.
+4. **Transformar e cultivar**: descer voando até o chão de um planeta, onde o 3D se funde com o mapa 2D estilo WorldBox; terraformar, levar espécies de um mundo a outro (com custo) e acompanhar os povos que nascem ali, que pensam por conta própria e fazem a sua história, da Idade da Pedra a reinos que comerciam, se aliam e guerreiam. (Antes: "observar planetas, abrir a superfície numa visão 2D estilo WorldBox, terraformar e gerenciar espécies existentes".)
 5. **Expandir**: estender a rede de comunicação e influência, encontrar ameaças e, no modo cooperativo, outros jogadores.
+
+Os passos se alimentam: o que se coleta no espaço paga as cópias e as ferramentas da superfície (RF-SON-12), as cópias levam a linhagem a mais sistemas, e os mundos transformados continuam vivendo enquanto o jogador está longe, chamando-o de volta quando algo importante acontece.
+
+### 1.1 Objetivo do jogador
+
+O jogo é uma caixa de areia, sem vitória obrigatória. O objetivo que o jogador persegue é **espalhar a linhagem e a vida pela galáxia**: multiplicar-se em cópias, alcançar e ocupar sistemas reais, e transformar mundos mortos em mundos vivos, onde povos nascem e fazem a própria história. O jogador não controla cada pessoa: ele é o jardineiro e o guardião discreto, que prepara o terreno, leva espécies, protege e intervém com consequências.
+
+O progresso se mede por quantos sistemas a linhagem alcançou, quantos planetas ganharam vida e o que os povos fizeram com ela, registrado no diário de bordo, na crônica e nas lendas de cada planeta. A tensão vem das ameaças (sondas rivais e o Enxame, Fase 6), que disputam os mesmos sistemas e podem destruir naves; a campanha solo terá marcos e um fim de ato (Fase 6).
+
+### 1.2 Onde o jogo está hoje (06/12/2026)
+
+As duas metades existem e se ligam por uma descida contínua do espaço ao chão. O **espaço** tem voo livre entre estrelas reais, sistemas para toda estrela, o GUIA (radar, sugestões, piloto automático, varredura, diário) e sondas de extração. A **vida nos planetas** é a parte mais avançada: ecossistema, civilizações com economia, estradas, portos, diplomacia e guerra, pessoas que decidem pelo IAUS com a conta da decisão na ficha, e a opção da mente generativa. Os planetas têm física própria, continuam vivendo fora da tela e tudo vai no save.
+
+O que dá nome ao jogo ainda não começou: **replicar** (fábrica, cópias, pesquisa, rede de relés e base secreta, Fase 3), e os recursos das sondas ainda não pagam nada. Por isso o backlog (seção 8.1) põe a ligação entre as metades e a replicação à frente do resto. A essência continua a mesma; o que mudou foi o peso da vida nos planetas, que deixou de ser uma ferramenta de terraformação e virou metade do jogo.
 
 **Plataforma:** PC (navegador desktop), controle por teclado e mouse.
 **Modo principal:** solo, com multiplayer cooperativo opcional.
@@ -81,6 +96,7 @@ O livro serve de **inspiração temática**. Termos comuns e genéricos podem se
 | **Simples e belo** | Arte 3D limpa e leve, sem exageros. Arte 2D em pixel art no estilo WorldBox. |
 | **Leve no navegador** | Só o que está perto é carregado. Tudo é transmitido em chunks e descartado quando sai do alcance. |
 | **Você é muitos** | O jogador não controla uma nave, controla uma linhagem. Cópias agem de forma semi-autônoma e o jogo escala de micro (uma nave) para macro (frota). |
+| **Mundos que vivem sozinhos** | Um planeta com vida segue o seu curso sem o jogador: as pessoas decidem por conta própria, e o tempo passa nos planetas que não estão sendo olhados. O jogador influencia, não comanda, e é chamado de volta quando algo importante acontece. (Novo em 06/12/2026, registrando o que o jogo já faz.) |
 | **Solo primeiro, coop depois** | O jogo é pensado para ser jogado sozinho. Mesmo assim, o estado do mundo é validado por um núcleo de simulação separado da renderização, para que um servidor possa assumir esse papel no modo cooperativo. |
 
 ---
@@ -200,7 +216,7 @@ Identificadores: `RF-<área>-<n>`. A prioridade (MoSCoW) está na seção 7.
 | RF-NAV-02 | A galáxia é exibida como campo de estrelas reais carregado por chunks, com cor e brilho coerentes com o tipo espectral. | Feito |
 | RF-NAV-03 | A câmera opera em escalas contínuas: galáctica (kpc), estelar (pc/anos-luz), sistema (UA) e orbital (km), sem tela de carregamento entre elas. | Feito: origem flutuante e depth logarítmico; a escala galáctica (kpc) fica limitada ao alcance do HYG |
 | RF-NAV-04 | Ao se aproximar de uma estrela, ela deixa de ser um ponto e se torna um sistema: estrela com halo, órbitas, planetas, anéis e cinturões aparecem progressivamente. | Parcial: estrela, órbitas, planetas, anéis, cometas e zona habitável; faltam luas e cinturões (Fase 2) |
-| RF-NAV-05 | O jogador não pode entrar em planetas nem estrelas. Há uma distância mínima (órbita baixa); a nave para nessa órbita. | Feito |
+| RF-NAV-05 | O jogador não pode entrar em planetas nem estrelas. Há uma distância mínima (órbita baixa); a nave para nessa órbita. | Feito, com mudança (05/11/2026): com WebGL a nave pode descer até 0,02 raio e pousar (RF-SUP-16); sem WebGL ela para a 1,6 raio. Estrelas continuam intransponíveis |
 | RF-NAV-06 | Ao entrar em órbita de um planeta, lua ou cinturão, aparece o **menu de ações** do corpo (observar, minerar, construir, enviar sonda etc.). | Parcial: menu de órbita de planetas com dados, Observar (F), sonda ao corpo (M) e aos anéis (R); Construir aparece desativado (Fase 3); luas e cinturões na Fase 2 |
 | RF-NAV-07 | Velocidade adaptativa conforme a seção 3.5: rápida no espaço vazio, desacelerando automaticamente perto de estrelas e planetas, respeitando as metas de tempo da tabela. | Feito, com velocidade direcional (seção 3.5) |
 | RF-NAV-08 | Mapa estelar navegável (vista "de cima"), com busca por nome de estrela, filtros (exoplanetas conhecidos, visitados, recursos) e definição de rota. | Parcial: o painel do GUIA (G) tem busca por nome e listas por categoria; faltam a vista de cima e os filtros (RF-GUI-18, Fase 1) |
@@ -219,7 +235,7 @@ Identificadores: `RF-<área>-<n>`. A prioridade (MoSCoW) está na seção 7.
 | ID | Requisito | Situação |
 |---|---|---|
 | RF-SYS-01 | Cada estrela possui um sistema: planetas reais (NASA Exoplanet Archive) quando houver, completados por planetas procedurais coerentes. | Parcial (detalhes abaixo) |
-| RF-SYS-02 | Planetas têm tipo (rochoso, super-Terra, netuniano, gigante gasoso, gelado), atmosfera, temperatura, gravidade e composição. | Parcial: tipos rochoso, gigante gasoso e gigante de gelo, com raio, temperatura, água e atmosfera; faltam super-Terra e netuniano como tipos próprios, gravidade e composição |
+| RF-SYS-02 | Planetas têm tipo (rochoso, super-Terra, netuniano, gigante gasoso, gelado), atmosfera, temperatura, gravidade e composição. | Parcial: tipos rochoso, gigante gasoso e gigante de gelo, com raio, temperatura, água e atmosfera; desde 11/11/2026 cada planeta tem física própria (estrela, inclinação do eixo, duração do dia, período, pressão e efeito estufa, gravidade tirada do raio), que muda temperatura, estações e vento do mapa. Faltam super-Terra e netuniano como tipos próprios e a composição |
 | RF-SYS-03 | Corpos menores: luas, anéis, cinturões de asteroides e cometas, cada um com perfil de recursos. | Parcial: anéis e cometas com recursos; faltam luas e cinturões (Fase 2) |
 | RF-SYS-04 | Movimento orbital visível (keplerian simplificado), com tempo do sistema acelerado. | Feito |
 | RF-SYS-05 | O Sistema Solar é fiel ao real (planetas, luas principais, anéis de Saturno, cinturão principal) e é o ponto de partida. | Parcial: oito planetas reais e anéis de Saturno; faltam luas e cinturão principal (Fase 2) |
@@ -290,11 +306,11 @@ Situação em 20/10/2026: RF-RES-02, 03 e 05 implementados em parte pelas sondas
 | RF-SUP-13 | O tamanho do mapa é proporcional ao tamanho do planeta: largura = 1024 × raio em raios terrestres, arredondada, entre 192 e 2048 tiles, e altura = metade. Terra = 1024×512, Marte ≈ 544×272, super-Terra (2 raios terrestres) = teto de 2048×1024. Luas pequenas e asteroides grandes podem ter mapas menores. (Antes: Marte ≈ 256×128, Terra ≈ 512×256, super-Terra ≈ 1024×512; os mapas dobraram a pedido do Joab em 19/10/2026, para caber mais coisa e ver as espécies.) | Feito |
 | RF-SUP-14 | Gigantes gasosos não têm superfície terraformável; "Observar" mostra apenas a atmosfera em camadas (faixas, tempestades) e recursos coletáveis da atmosfera. | A fazer (Fase 4): hoje o menu de órbita diz "Sem superfície sólida" e só os anéis rendem sondas |
 | RF-SUP-04 | Biomas: oceano, costa, planície, floresta, deserto, tundra, gelo, montanha, vulcânico, além de biomas exóticos (lava, metano líquido). | Parcial: oceano profundo, oceano, gelo marinho, praia, planície, floresta, selva, savana, deserto, tundra, neve, rocha, montanha, lava e solo estéril; falta metano líquido |
-| RF-SUP-05 | Camadas visualizáveis: relevo, temperatura, umidade, atmosfera, recursos, vida. | Parcial: a inspeção do tile mostra bioma, altitude, temperatura, umidade e vegetação, e a camada Território liga com T; camadas de mapa inteiro (relevo, temperatura, umidade, recursos, vida) na Fase 4 |
+| RF-SUP-05 | Camadas visualizáveis: relevo, temperatura, umidade, atmosfera, recursos, vida. | Parcial: a inspeção do tile mostra bioma, altitude, temperatura, umidade e vegetação; a janela Mundo liga as camadas de mapa inteiro de placas, relevo, temperatura, umidade e biomas (como vista de depuração), e há as camadas Território (T) e Economia. Faltam atmosfera, recursos e vida como camadas do jogador (Fase 4) |
 | RF-SUP-06 | **Ferramentas de terraformação** (desbloqueadas por pesquisa e com custo de recursos): elevar/rebaixar terreno, adicionar/remover água, impacto de cometa (traz voláteis), semear micro-organismos/vegetação, ajustar atmosfera (geradores, espelhos orbitais), aquecer/resfriar regiões. | Parcial: abas Terreno (elevar, rebaixar, montanha, mar, nivelar, areia, veios de minério), Clima (aquecer, esfriar, chuva, secar, plantar, floresta) e Eventos (cometa, terremoto, vulcão, ilha vulcânica, incêndio, seca); ainda sem custo de recursos e sem desbloqueio por pesquisa (Fase 3/5) |
 | RF-SUP-07 | Mudanças globais (temperatura média, pressão atmosférica, nível do mar) evoluem com o tempo a partir das ações do jogador, em vez de instantâneas. | A fazer (Fase 4): hoje as mudanças são locais e imediatas |
-| RF-SUP-08 | **Gestão de espécies:** planetas podem ter espécies nativas (flora, fauna, espécies inteligentes primitivas). O jogador pode observar, proteger, realocar, controlar populações, introduzir espécies de outros planetas e orientar o desenvolvimento de espécies inteligentes. **Não é possível criar uma espécie do zero.** | Parcial, em grande parte feito: espécies nativas raras, banco genético da Terra a bordo, soltar, alimentar, reduzir, ensinar; proteger e realocar na Fase 5 (REQUISITOS-VIDA.md) |
-| RF-SUP-09 | Espécies inteligentes primitivas têm aldeias, população, nível tecnológico e cultura; o jogador pode intervir de forma discreta (ensinar, proteger de predadores, de catástrofes) com consequências. | Feito em grande parte: aldeias, eras, culturas, economia, guerra e diplomacia (REQUISITOS-VIDA.md, seções 9 a 12); ensinar ainda sem custo e sem risco |
+| RF-SUP-08 | **Gestão de espécies:** planetas podem ter espécies nativas (flora, fauna, espécies inteligentes primitivas). O jogador pode observar, proteger, realocar, controlar populações, introduzir espécies de outros planetas e orientar o desenvolvimento de espécies inteligentes. **Não é possível criar uma espécie do zero.** | Parcial, em grande parte feito: espécies nativas raras, banco genético da Terra a bordo, soltar, alimentar, reduzir; desde 11/11/2026 levar uma espécie a outro planeta custa: a ferramenta Coletar captura a criatura para o porão, e fora da faixa de temperatura ela morre em 5 anos. Proteger falta (Fase 5, REQUISITOS-VIDA.md) |
+| RF-SUP-09 | Espécies inteligentes primitivas têm aldeias, população, nível tecnológico e cultura; o jogador pode intervir de forma discreta (ensinar, proteger de predadores, de catástrofes) com consequências. | Feito em grande parte: aldeias, eras, culturas, economia, guerra e diplomacia (REQUISITOS-VIDA.md, seções 9 a 12); as pessoas decidem pelo IAUS, com a conta da decisão na ficha, e há a opção da mente generativa (seção 4.16). Ensinar foi retirado da interface em 24/10/2026 para ser repensado |
 | RF-SUP-10 | Colonização humana: naves de transporte trazem colonos humanos (de uma Terra em crise) para planetas habitáveis ou terraformados. | A fazer (Fase 5) |
 | RF-SUP-11 | Eventos naturais: terremotos, vulcões, secas, eras glaciais, pragas, impactos. | Parcial: cometa, terremoto, vulcão, ilha vulcânica, incêndio, seca, peste e tempestades no mar (RF-VIDA-68); eras glaciais e pragas na Fase 5 |
 | RF-SUP-12 | Indicador de habitabilidade do planeta (para humanos e para espécies nativas). | A fazer (Fase 5, RF-VIDA-07) |
@@ -309,7 +325,7 @@ Situação em 20/10/2026: RF-RES-02, 03 e 05 implementados em parte pelas sondas
 | RF-AME-01 | Sondas rivais de outras nações/facções humanas que competem por recursos e podem atacar. | A fazer (Fase 6) |
 | RF-AME-02 | Uma facção alienígena hostil (o **Enxame**) que consome sistemas inteiros e avança pela galáxia, como ameaça de longo prazo. | A fazer (Fase 6) |
 | RF-AME-03 | Combate simples entre naves (mísseis cinéticos, drones, defesas), resolvido de forma automática ou semiautomática. | A fazer (Fase 6) |
-| RF-AME-04 | Narrativa leve com marcos: partida da Terra, primeiro sistema, primeira cópia, primeira espécie encontrada, contato com o Enxame. | Parcial: o GUIA marca a primeira visita a cada sistema e as descobertas no diário de bordo; a linha narrativa com marcos fica para a Fase 6 |
+| RF-AME-04 | Narrativa leve com marcos: partida da Terra, primeiro sistema, primeira cópia, primeira espécie encontrada, contato com o Enxame. | Parcial: o GUIA marca a primeira visita a cada sistema e as descobertas no diário de bordo, e chama o jogador de volta quando um povo chega primeiro a uma era ou um planeta passa de um aperto (fome, calor, frio). A linha narrativa com marcos fica para a Fase 6 |
 | RF-AME-05 | Eventos e anomalias exploráveis (sinais, ruínas, naves abandonadas). | Parcial: sinais desconhecidos, destroços com história, planetas errantes, nebulosas e anãs marrons no espaço profundo (RF-GUI-17); ruínas e naves abandonadas exploráveis na Fase 6 |
 
 ### 4.9 Multiplayer cooperativo (ONL)
@@ -354,8 +370,8 @@ O jogo é **solo por padrão**. O multiplayer é **cooperativo e opcional**, e v
 
 | ID | Requisito | Situação |
 |---|---|---|
-| RF-UI-01 | Menu principal, novo jogo, carregar, configurações (gráficos, áudio, controles). | A fazer (Fase 1): o jogo abre direto no espaço, perto da Terra |
-| RF-UI-02 | Painéis: inventário, frota/cópias, produção, pesquisa, mapa estelar, log de descobertas (diário de bordo). | Parcial: painel do GUIA com diário de bordo (G), painel de sondas com o porão, e no 2D as janelas Crônica, Reinos, Espécies, Itens e Mundo; inventário completo, frota, produção e pesquisa nas Fases 2 e 3 |
+| RF-UI-01 | Menu principal, novo jogo, carregar, configurações (gráficos, áudio, controles). | Parcial: o jogo abre direto no espaço, perto da Terra; a barra de save tem Salvar, Carregar e Mundo novo, e o primeiro jogo pergunta como pensam as pessoas (com vilas ou mente generativa). Faltam a tela de menu e as configurações de gráficos, áudio e controles (Fase 1) |
+| RF-UI-02 | Painéis: inventário, frota/cópias, produção, pesquisa, mapa estelar, log de descobertas (diário de bordo). | Parcial: painel do GUIA com diário de bordo (G), painel de sondas com o porão, e no 2D as janelas Crônica, Lendas (L), Reinos, Espécies, Itens, Mundo e Humanidade, e as fichas de pessoas, bichos, grupos e assentamentos; inventário completo, frota, produção e pesquisa nas Fases 2 e 3 |
 | RF-UI-03 | Tutorial guiado no Sistema Solar. | Parcial: o GUIA ensina o básico (sinal na Nuvem de Oort, dicas quando o jogador fica sem rumo) e o 2D tem cartão de ajuda (H ou ?); tutorial completo na Fase 6 |
 | RF-UI-04 | Créditos das fontes de dados científicos exibidos no jogo (exigido pelas licenças). | Parcial: rodapé com os créditos do HYG (CC BY-SA 4.0) e da NASA/JPL; tela de créditos completa na Fase 1 |
 | RF-UI-05 | Suporte a mouse/teclado; suporte a toque desejável. | Parcial: mouse e teclado; a barra de ferramentas do 2D aceita arrastar com o dedo; toque no resto a avaliar |
@@ -406,21 +422,34 @@ No livro, as naves enviam sondas para explorar e extrair matéria-prima de plane
 | RF-SON-07 | **Visual:** cada sonda é um ponto verde que voa até o corpo, circula enquanto trabalha e volta para a nave. Os anéis mostram pedras e blocos de gelo de perto (também no modo sem placa de vídeo). | Feito |
 | RF-SON-08 | Fabricar mais sondas e melhorar capacidade e velocidade (Fase 3). | A fazer |
 | RF-SON-09 | Refino e uso dos recursos na fabricação; limite de carga do porão (Fase 2). | A fazer |
-| RF-SON-10 | Sondas que continuam trabalhando enquanto a nave vai embora ou o jogador está na superfície, calculadas por evento ("começou em T, termina em T+Δ", seção 6.5). Hoje elas param enquanto o jogador está no 2D. | A fazer |
+| RF-SON-10 | Sondas que continuam trabalhando enquanto a nave vai embora ou o jogador está na superfície, calculadas por evento ("começou em T, termina em T+Δ", seção 6.5). Hoje elas param enquanto o jogador está no 2D. | A fazer: as sondas só andam no modo espaço |
 | RF-SON-11 | Luas e cinturões de asteroides como fontes (com RF-SYS-03). | A fazer (Fase 2) |
 | RF-SON-12 | Os recursos do porão pagam as ferramentas de terraformação, vida e civilização da superfície 2D (custo e recarga, RF-VIDA-143), ligando a mineração no espaço à gestão dos planetas. | A avaliar (Fase 3/5, questão aberta 6) |
 
 ### 4.15 Save e continuidade (SAV)
 
-Requisitos novos, gerados pelo que já foi implementado: hoje o estado do jogo vive só na memória (seção 6.0) e se perde ao fechar a aba.
+Requisitos novos, gerados pelo que já foi implementado. (Antes de 22/10/2026 o estado do jogo vivia só na memória e se perdia ao fechar a aba.)
 
 | ID | Requisito | Situação |
 |---|---|---|
 | RF-SAV-01 | **Save local** no IndexedDB com tudo o que o jogo tem hoje: posição e rumo da nave, tempo de jogo, GUIA (alvo, marcadores, descobertas, diário), sondas (missões, porão, quanto já foi extraído de cada corpo), espécies conhecidas, e por planeta visitado o terreno alterado (diff), o ecossistema, os assentamentos, os reinos e a crônica (RNF-VIDA-09). Também guarda onde o jogador estava (espaço ou superfície) e a câmera e a velocidade da superfície. | Feito em 22/10/2026 (versão simples: guarda o mapa e o ecossistema inteiros, não só o diff; ver seção 19.20 do REQUISITOS-VIDA.md) |
 | RF-SAV-02 | **Autosave** periódico (a cada 20 s), ao sair da superfície e ao esconder ou fechar a aba, e botões para salvar (Ctrl+S), carregar e começar mundo novo. | Feito em 22/10/2026 |
-| RF-SAV-03 | **Versão do save** com migração: uma versão nova do jogo não quebra saves antigos (IDs de estrela e geradores versionados, seção 3.3). | Parcial: o save tem versão (`SAVE_VERSION`) e é validado; save de outra versão ou corrompido é recusado, guardado à parte e o jogo começa um mundo novo. Falta a migração entre versões |
-| RF-SAV-04 | **Tempo que passou fora:** ao carregar, o que estava em andamento (sondas, planetas com vida) avança pelo tempo de jogo que passou, calculado por evento ou de forma agregada (RF-SON-10, RNF-VIDA-05, RF-ONL-06). | A fazer (Fase 2/5) |
+| RF-SAV-03 | **Versão do save** com migração: uma versão nova do jogo não quebra saves antigos (IDs de estrela e geradores versionados, seção 3.3). | Feito: o save tem versão (`SAVE_VERSION` 2) e `migrate` traz os saves da versão 1 para a atual; geradores versionados (`GENERATOR_VERSION`), e um save de versão desconhecida ou corrompido é guardado à parte e o jogo começa um mundo novo |
+| RF-SAV-04 | **Tempo que passou fora:** ao carregar, o que estava em andamento (sondas, planetas com vida) avança pelo tempo de jogo que passou, calculado por evento ou de forma agregada (RF-SON-10, RNF-VIDA-05, RF-ONL-06). | Parcial: os planetas com vida são postos em dia num Worker ao voltar (teto de 200 anos e 5 s de máquina; o resto vira nota na crônica), e os visitados andam aos poucos enquanto a nave voa. Falta para as sondas (RF-SON-10) |
 | RF-SAV-05 | Exportar e importar o save como arquivo, para levar a outro computador antes de existir a nuvem. | A avaliar (Fase 2) |
+
+### 4.16 Mente das pessoas (MEN)
+
+Requisitos novos (06/12/2026), registrando o que entrou entre 03/11 e 06/12/2026 (PRs #48, #56 a #60). O detalhe está em [COMPORTAMENTOS.md](COMPORTAMENTOS.md) e [MENTE-GENERATIVA.md](MENTE-GENERATIVA.md); a vida em geral, no [REQUISITOS-VIDA.md](REQUISITOS-VIDA.md).
+
+| ID | Requisito | Situação |
+|---|---|---|
+| RF-MEN-01 | As pessoas decidem pelo **IAUS** (`src/IAUS`): cada ação atômica tem considerações com curva de resposta, e a rotina segue a hora do dia (trabalho, comida, conversa, reza, sono). Quem vive sozinho também decide o que fazer. | Feito (PRs #48, #56 e #57) |
+| RF-MEN-02 | A **ficha** mostra a mente: o pensamento de agora, as alternativas que perderam com a conta inteira, a curva de cada consideração com o ponto de agora, o histórico, e o jogo pausa enquanto o jogador lê. | Feito (PRs #56 e #57) |
+| RF-MEN-03 | **Mente generativa** como opção: as pessoas começam espalhadas, só com o instinto e sem vila, geram o que pensam em fazer (verbo × coisa percebida) e aprendem pela experiência, pela imitação, pela conversa e pela herança. O Mundo novo pergunta qual mente usar, e a escolha vai no save. | Feito (PRs #59 e #60); o mundo de vilas continua o padrão |
+| RF-MEN-04 | Janela **Humanidade**: agrupamentos, quem segue quem e trilhas desenhados no mapa, e as "primeiras vezes" (o primeiro monte, abrigo, costume) no painel, no ano em que aconteceram. | Feito (PR #60) |
+| RF-MEN-05 | Estruturas grandes surgem sem regra escrita no mundo generativo: travessia, troca, chefia, tributo. | Parcial: a física está feita e testada, e a sonda viu travessia, tomar e derrubar árvore; em 200 anos com 50 a 125 pessoas não surgiu chefia nem tributo |
+| RF-MEN-06 | Trocar a máquina de vilas (Decisor anual, fundação, colônias, reinos por regra) pela mente generativa em todo o jogo. | A avaliar: hoje significaria trocar cidades, reinos, guerra e comércio por bandos (MENTE-GENERATIVA.md, "O que ficou de fora") |
 
 ---
 
@@ -433,15 +462,15 @@ Requisitos novos, gerados pelo que já foi implementado: hoje o estado do jogo v
 | RNF-03 | Carregamento | Primeira tela jogável em menos de 10 s numa conexão de 10 Mbps; download inicial abaixo de 15 MB. | Feito: cerca de 2,2 MB com gzip no primeiro acesso |
 | RNF-04 | Streaming | Chunks pequenos (alvo: menos de 100 KB comprimidos) carregados de forma assíncrona, sem travar o frame. | Feito: chunks de estrelas pequenos, carregados de forma assíncrona e guardados no IndexedDB |
 | RNF-05 | Precisão | Sem tremedeira (jitter) de vértices em qualquer escala: uso de **origem flutuante** (floating origin), coordenadas em double na simulação e relativas à câmera na GPU, e depth buffer logarítmico. | Feito: origem flutuante e depth logarítmico |
-| RNF-06 | Determinismo | Geração procedural idêntica em qualquer máquina e no servidor (PRNG próprio e versionado, sem `Math.random` no conteúdo). | Feito na geração: PRNG próprio (`src/core/rng.ts`) e `Math.random` só em efeitos visuais. A simulação da vida usa PRNG com semente, mas avança no ritmo dos quadros, então duas máquinas ainda divergem (passo fixo na Fase 7, RNF-VIDA-06) |
+| RNF-06 | Determinismo | Geração procedural idêntica em qualquer máquina e no servidor (PRNG próprio e versionado, sem `Math.random` no conteúdo). | Feito: PRNG próprio (`src/core/rng.ts`), passo fixo de 0,25 s na simulação da vida (`SimDriver`), teste de pureza que proíbe `Math.random`, `Date.now` e `performance.now` no motor, impressão digital por passo e replay do save que reproduz o mesmo mundo. `Math.random` só em efeitos visuais |
 | RNF-07 | Compatibilidade | Chrome, Edge, Firefox e Safari atuais com WebGL2. WebGPU como melhoria opcional futura. | Feito, com mudança: o 3D usa WebGL quando existe e cai num renderizador por software em Canvas 2D quando não existe (RF-NAV-16); a superfície 2D não usa placa de vídeo (RNF-15) |
 | RNF-08 | Escalabilidade do coop | Grupos cooperativos pequenos (alvo inicial: até 4 jogadores por universo) com baixa latência; arquitetura que permita, no futuro, um universo público escalável por região do espaço. | A fazer (Fase 7) |
 | RNF-09 | Segurança | No coop, servidor autoritativo: o cliente nunca decide recursos, produção ou combate; validação de todas as ações. No solo, a simulação roda localmente. | A fazer (Fase 7); no solo a simulação já roda localmente |
-| RNF-10 | Persistência | O estado do universo é salvo como diferenças em relação à geração procedural (não se armazena o universo inteiro). | Parcial: as sondas guardam só o quanto foi extraído de cada corpo; o save local guarda o mapa e o ecossistema inteiros por enquanto (RF-SAV-01), sem diff |
-| RNF-11 | Manutenibilidade | TypeScript estrito; núcleo de simulação independente de renderização e testável em Node. | Feito: TypeScript estrito, núcleo em `src/core`, `src/sim`, `src/nav`, `src/explore` e `src/procgen` sem three.js, testado com vitest (76 testes) |
+| RNF-10 | Persistência | O estado do universo é salvo como diferenças em relação à geração procedural (não se armazena o universo inteiro). | Parcial: as sondas guardam só o quanto foi extraído de cada corpo; o save local guarda o mapa e o ecossistema inteiros de cada planeta visitado (RF-SAV-01), sem diff, e também o log de comandos para o replay |
+| RNF-11 | Manutenibilidade | TypeScript estrito; núcleo de simulação independente de renderização e testável em Node. | Feito: TypeScript estrito; o motor (`src/core`, `src/sim`, `src/IAUS`, `src/nav`, `src/explore`, `src/procgen`) não importa three.js nem DOM (`purity.test.ts`), roda em Node e num Web Worker, e o cliente lê o mundo pela fachada (`engine.view`, `engine.debug`, eventos), com catraca em `boundary.test.ts`. Cerca de 100 arquivos de teste no vitest (461 testes no `test:rapido`) |
 | RNF-12 | Licenciamento | Respeitar licenças dos dados (CC BY-SA do HYG, crédito ESA/Gaia, crédito NASA) e evitar elementos protegidos da obra original. | Feito: créditos no rodapé e nomes próprios (GUIA, Enxame) em vez dos do livro |
 | RNF-13 | Acessibilidade | Tamanho de fonte ajustável, paleta amigável a daltônicos nas camadas do mapa 2D, remapeamento de teclas. | A fazer (Fase 6) |
-| RNF-14 | Preservação | Nada do que já está implementado pode sumir sem pedido (seção 0.1). Antes de cada entrega: rodar os testes, abrir o jogo e conferir os elementos visuais já existentes (fogueiras, plantações, estradas, ruas, cores dos reinos, portos, barcos, minas). Testes automáticos protegem as regras da simulação (por exemplo, extinções raras em 200 anos na Terra). | Parcial: testes do núcleo (`npm test`) e teste de fumaça do jogo no navegador (`npm run test:jogo`), que guarda capturas da tela; compará-las ainda é manual |
+| RNF-14 | Preservação | Nada do que já está implementado pode sumir sem pedido (seção 0.1). Antes de cada entrega: rodar os testes, abrir o jogo e conferir os elementos visuais já existentes (fogueiras, plantações, estradas, ruas, cores dos reinos, portos, barcos, minas). Testes automáticos protegem as regras da simulação (por exemplo, extinções raras em 200 anos na Terra). | Parcial: testes do núcleo (`npm test`), impressão digital do mundo, teste de que salvar e carregar não muda o mundo, e teste de fumaça do jogo no navegador (`npm run test:jogo`), que guarda capturas da tela; comparar as capturas ainda é manual |
 | RNF-15 | Compatibilidade | **A superfície 2D não depende de placa de vídeo:** desenha sempre em Canvas 2D, igual em qualquer computador; só o espaço 3D usa WebGL, com o renderizador por software como reserva. Arte detalhada só no zoom bem próximo, guardada em cache. | Feito (RNF-VIDA-07) |
 | RNF-16 | Publicação | O jogo é um site estático (Vite). Publicação no Netlify, que compila só a branch `main` (sem prévias de PR nem de outras branches, e pulando pushes que só mexem em documentação), para poupar créditos. Todo PR vai para a `development`; o Joab testa localmente e abre o PR da `development` para a `main`. Nunca fazer push direto na `main`. | Feito (`netlify.toml` e README) |
 
@@ -449,19 +478,19 @@ Requisitos novos, gerados pelo que já foi implementado: hoje o estado do jogo v
 
 ## 6. Arquitetura proposta
 
-### 6.0 Como está implementado hoje (20/10/2026)
+### 6.0 Como está implementado hoje (06/12/2026)
 
 As seções 6.1 a 6.5 são a arquitetura proposta. O que existe no código hoje, e onde ele difere da proposta:
 
 | Tema | Hoje | Diferença da proposta |
 |---|---|---|
-| Linguagem e build | TypeScript estrito, Vite, vitest (76 testes) | Igual |
-| 3D | three.js com WebGL e, sem WebGL, renderizador por software em Canvas 2D (`src/client/renderer.ts`) | A reserva por software não estava prevista; entrou porque o jogo não pode exigir placa de vídeo |
+| Linguagem e build | TypeScript estrito, Vite, vitest (cerca de 100 arquivos de teste; `npm run test:rapido`, `npm test` e o teste de fumaça no navegador `npm run test:jogo`, com Playwright) | Igual, mais o teste no navegador |
+| 3D | three.js com WebGL: estrelas por chunks, planetas com shader por longitude e latitude, relevo, terminador e atmosfera, e na descida uma cube-sphere com quadtree por face que se funde com o mapa 2D. Sem WebGL, renderizador por software em Canvas 2D (`src/client/renderer.ts`), sem descida | A reserva por software não estava prevista; entrou porque o jogo não pode exigir placa de vídeo. O pouso em 3D estava em *Won't* e foi liberado em 05/11/2026 |
 | 2D (superfície) | Canvas 2D próprio, sem placa de vídeo, com arte detalhada pintada na CPU em blocos de 32×32 tiles guardados em cache | A proposta era three.js com câmera ortográfica e shader; mudou a pedido do Joab (seção 13) |
-| UI | DOM e CSS puros sobre o canvas (HUD do espaço, GUIA, painéis e janelas do mundo) | Sem React nem Zustand por enquanto; reavaliar quando inventário, produção e pesquisa chegarem |
-| Workers | A geração do mapa 2D roda num Web Worker; a simulação da vida roda na thread principal | Levar a simulação da vida para um worker é requisito (RNF-VIDA-01, Fase 5) |
-| Organização | Uma pasta `src/` com `core`, `nav`, `explore`, `sim`, `procgen`, `universe` e `client` (ver README) | A proposta era um monorepo com pacotes; a separação entre núcleo sem three.js e cliente foi mantida |
-| Estado | `GameState` em memória (`src/client/state.ts`): nave, tempo, superfícies e ecossistemas por planeta, espécies conhecidas, GUIA e sondas. Dura a sessão inteira, inclusive na ida e volta ao 2D | Save e load ainda não existem (Fase 2) |
+| UI | DOM e CSS puros sobre o canvas (HUD do espaço, GUIA, painéis, janelas do mundo, fichas com abas, janela Humanidade e painel de depuração F3 com `?debug`) | Sem React nem Zustand por enquanto; reavaliar quando inventário, produção e pesquisa chegarem |
+| Workers | A geração do mapa 2D roda num Web Worker (junto com o sorteio da vida de um planeta novo, que testa sementes e fica com a que aguenta), e o motor da vida também roda num Worker a partir de um retrato (`src/sim/api/worker.ts`) para pôr em dia os planetas não olhados e fazer andar os mundos de fundo enquanto a nave voa. O planeta que está na tela roda na thread principal, com passo fixo de 0,25 s | Falta levar o planeta da tela para o Worker (RNF-VIDA-01) |
+| Organização | Uma pasta `src/` com `core`, `nav`, `explore`, `sim` (motor da vida, com a fachada `sim/api`), `IAUS` (a mente das pessoas), `procgen`, `universe`, `save` e `client` (ver README e [ARQUITETURA.md](ARQUITETURA.md)) | A proposta era um monorepo com pacotes; a separação entre motor sem three.js e cliente foi mantida e é conferida por testes (`purity.test.ts`, `boundary.test.ts`) |
+| Estado | `GameState` (`src/client/state.ts`): nave, tempo, superfícies e ecossistemas por planeta, espécies conhecidas, GUIA, sondas e a mente escolhida no Mundo novo. Vai inteiro para o save no IndexedDB (`src/save`, versão 2 com migração), com autosave e o log de comandos para o replay | O save guarda mapas e ecossistemas inteiros, não o diff (RNF-10) |
 | Cache | Chunks de estrelas no IndexedDB | Igual |
 | Publicação | Netlify, só a `main` (RNF-16); `vercel.json` mantido como alternativa | GitHub Pages foi tentado e removido (seção 13) |
 
@@ -577,7 +606,7 @@ Ficou de fora da Fase 0: lint (só a checagem de tipos do `npm run build`) e a b
 
 **Critério de saída:** sair da Terra, voar até Alfa Centauri em menos de 2 minutos, entrar em órbita de Proxima b (planeta real) e ver seus dados.
 
-**Situação: quase concluída.** O critério de saída já é atendido (Alfa Centauri em cerca de 55 s com o piloto automático; Proxima b com dados reais). Faltam: mapa estelar em vista de cima com rotas (RF-GUI-18), remapeamento de teclas (RF-NAV-01), menu principal e configurações com predefinições gráficas (RF-UI-01, RF-ART-05), tela de créditos completa (RF-UI-04) e teste automático de captura de tela (RNF-14).
+**Situação: quase concluída.** O critério de saída já é atendido (Alfa Centauri em cerca de 55 s com o piloto automático; Proxima b com dados reais). Faltam: mapa estelar em vista de cima com rotas (RF-GUI-18), remapeamento de teclas (RF-NAV-01), a tela de menu e as configurações com predefinições gráficas (RF-UI-01, RF-ART-05; Salvar, Carregar e Mundo novo já existem), tela de créditos completa (RF-UI-04) e a comparação automática das capturas de tela (RNF-14; o teste de fumaça no navegador já existe).
 
 ### Fase 2: Sistemas e recursos
 
@@ -592,7 +621,7 @@ Ficou de fora da Fase 0: lint (só a checagem de tipos do `npm run build`) e a b
 
 **Critério de saída:** ciclo explorar → escanear → minerar → refinar funcionando em qualquer estrela.
 
-**Situação: em parte adiantada.** Feito: gerador de sistemas determinístico (sem luas e cinturões), prospecção e extração por sondas com recursos finitos, porão. Faltam: NASA Exoplanet Archive no pipeline, luas e cinturões, refino, limite do porão, energia/combustível, upgrades de motor e o primeiro save/load, que ficou mais urgente porque hoje GUIA, sondas, superfícies e ecossistemas só duram a sessão (RF-GUI-20, RF-SAV-01).
+**Situação: em parte adiantada.** Feito: gerador de sistemas determinístico (sem luas e cinturões), prospecção e extração por sondas com recursos finitos, porão. Feito também: o save local com autosave e migração (22/10/2026, RF-SAV-01 a 03) e física própria por planeta (11/11/2026, RF-SYS-02). Faltam: NASA Exoplanet Archive no pipeline, luas e cinturões, refino, limite do porão, energia/combustível e upgrades de motor.
 
 ### Fase 3: Fabricação, replicação e base secreta
 
@@ -624,7 +653,7 @@ Ficou de fora da Fase 0: lint (só a checagem de tipos do `npm run build`) e a b
 
 **Critério de saída:** pegar um planeta árido, terraformar e vê-lo mudar de bioma ao longo do tempo, voltar ao 3D e encontrar o planeta alterado.
 
-**Situação: em grande parte adiantada na Fase 0.** Feito: Observar com descarte da cena 3D, tela estilo WorldBox, mapa proporcional, biomas, ferramentas de terreno, clima e eventos, e o planeta alterado continua igual ao voltar na mesma sessão. Faltam: camadas de visualização do mapa inteiro, simulação climática global que evolui com o tempo (RF-SUP-07), gigantes gasosos (RF-SUP-14), custo das ferramentas e persistência como diff no save.
+**Situação: em grande parte adiantada na Fase 0.** Feito: Observar e a descida contínua do 3D ao mapa 2D (RF-SUP-16), tela estilo WorldBox, mapa proporcional, biomas, ferramentas de terreno, clima e eventos, temperatura, estações e vento por planeta, e o planeta alterado continua igual ao voltar, também depois de carregar o save, com a esfera mostrando as ruas e casas. Faltam: camadas do mapa inteiro para o jogador (hoje há vistas de depuração), simulação climática global que evolui com o tempo (RF-SUP-07), gigantes gasosos com luas (RF-SUP-14), custo das ferramentas e persistência como diff no save.
 
 ### Fase 5: Espécies e colonização
 
@@ -639,7 +668,7 @@ Ficou de fora da Fase 0: lint (só a checagem de tipos do `npm run build`) e a b
 
 **Critério de saída:** acompanhar uma espécie primitiva por várias gerações, com intervenções do jogador mudando seu destino.
 
-**Situação: em grande parte adiantada na Fase 0.** Feito: espécies nativas raras, ecossistema com cadeia alimentar e natalidade controlada, espécies primitivas com aldeias, eras e intervenção (soltar, alimentar, ensinar), eventos naturais. Faltam: proteger, realocar e controlar populações com custo, domesticação, doenças por contato, colonos humanos (RF-SUP-10) e a simulação dos planetas que o jogador não está olhando (RNF-VIDA-05). O detalhe está no REQUISITOS-VIDA.md, seção 16.
+**Situação: em grande parte adiantada na Fase 0.** Feito: espécies nativas raras, ecossistema com cadeia alimentar e natalidade controlada, espécies primitivas com aldeias, eras e intervenção (soltar, alimentar; ensinar foi retirado da interface em 24/10/2026), eventos naturais. Feito depois: levar espécies entre planetas com custo (Coletar), planetas não olhados postos em dia ao voltar, e a mente das pessoas pelo IAUS e a mente generativa (seção 4.16). Faltam: proteger e controlar populações com custo, doenças por contato, colonos humanos (RF-SUP-10) e o indicador de habitabilidade (RF-SUP-12). O detalhe está no REQUISITOS-VIDA.md, seções 16 a 21.
 
 ### Fase 6: Ameaças, narrativa e conteúdo
 
@@ -675,24 +704,25 @@ Ficou de fora da Fase 0: lint (só a checagem de tipos do `npm run build`) e a b
 - Localização adicional.
 - Avaliar universo público com nascimento em posições aleatórias distantes (RF-ONL-07) e possíveis recursos pagos.
 
-### 8.1 Backlog revisado em 20/10/2026: próximos passos
+### 8.1 Backlog revisado em 06/12/2026: próximos passos
 
-O que foi implementado gerou requisitos novos e mudou a ordem do que falta. A lista abaixo junta tudo o que está **A fazer** ou **Parcial** nos dois documentos, na ordem sugerida. A ordem é sugestão; o Joab decide.
+Do backlog de 20/10/2026 ficaram feitos o save local (item 1, com migração), boa parte da proteção contra regressões (item 2: teste de fumaça no navegador, impressão digital do mundo e teste de que salvar e carregar não muda o mundo), a vida fora da tela (item 3, menos as sondas) e o motor num Web Worker para o que está fora da tela (item 4, menos o planeta que está na tela). Também entraram fora da lista: física própria por planeta, descida contínua até o chão, levar espécies com custo, motivo para voltar e a mente das pessoas (seção 4.16).
+
+A ordem abaixo segue o objetivo do jogo (seção 1.1): primeiro dar sentido ao ciclo coletar → replicar → transformar, que hoje está partido no meio. A ordem é sugestão; o Joab decide.
 
 | Ordem | O que | Requisitos | Fase | Por que agora |
 |---|---|---|---|---|
-| 1 | **Save e load local**, com autosave e versão do save | RF-SAV-01 a 03, RF-GUI-20, RNF-10, RNF-VIDA-09 e 10 | 2 | Hoje tudo se perde ao fechar a aba: planetas terraformados, reinos de séculos, diário, marcadores e porão. Quanto mais a vida cresce, mais isso dói. |
-| 2 | **Proteção contra regressões:** teste automático de captura de tela do espaço e da superfície, e testes das regras da vida | RNF-14, RF-VIDA-172 | 1 | Já aconteceu de plantações e fogueiras parecerem sumir; a regra de preservação (seção 0) precisa de uma rede de segurança. |
-| 3 | **Vida fora da tela:** planetas não observados continuam vivendo de forma agregada; sondas continuam trabalhando | RNF-VIDA-05, RF-SON-10, RF-SAV-04 | 2 e 5 | Hoje um planeta para no tempo quando o jogador sai dele, e as sondas param no 2D. |
-| 4 | **Simulação da vida num Web Worker** | RNF-VIDA-01, seção 6.0 | 5 | Com mapas de até 2048×1024 e até 100 assentamentos, a simulação na thread principal é o maior risco de travamento. |
-| 5 | **Fechar a Fase 1:** mapa estelar de cima com rotas, remapeamento de teclas, menu principal, configurações e créditos | RF-GUI-18, RF-NAV-01, RF-UI-01, RF-UI-04, RF-ART-05 | 1 | O critério de saída já é atendido; falta o acabamento. |
-| 6 | **Completar o ciclo de recursos:** luas e cinturões, limite do porão, refino, energia e upgrades de motor, NASA Exoplanet Archive no pipeline | RF-SYS-02, 03, 05, RF-RES-01, 04, 06, RF-SON-09, 11, RF-GUI-21 | 2 | Dá uso aos recursos que as sondas já trazem. |
-| 7 | **Recursos da nave pagam as ferramentas do 2D** | RF-SON-12, RF-VIDA-143, questão aberta 6 | 3 e 5 | Liga as duas metades do jogo: o que se extrai no espaço vira terraformação e ajuda aos povos. |
-| 8 | **Fabricação, cópias e base secreta** | RF-FAB, RF-PES, RF-COM, RF-BAS, RF-SON-08 | 3 | É o "We Are Many" de fato e ainda não começou. |
-| 9 | **Superfície:** camadas do mapa inteiro, clima global que evolui, gigantes gasosos, metano líquido | RF-SUP-04, 05, 07, 14 | 4 | Fecha o critério de saída da Fase 4. |
-| 10 | **Vida, o que falta:** domesticação, doenças por contato, proteger, curar, realocar, colonos humanos, estações, evolução por adaptação, descer de nível, comerciantes visíveis; e a proposta de crescimento controlado, vocação, economia viva e eras por desenvolvimento, começando pela correção das ruas em grade | REQUISITOS-VIDA.md, seções 16.1 e 19 | 5 e 6 | Detalhado no outro documento. |
-| 11 | **Ameaças e narrativa:** sondas rivais, Enxame, combate, marcos, tutorial | RF-AME, RF-GUI-19, RF-UI-03 | 6 | |
-| 12 | **Coop** e **escala** | RF-ONL, RNF-08, 09, Fase 8 | 7 e 8 | |
+| 1 | **Ligar as duas metades:** os recursos do porão pagam as ferramentas da superfície (custo e recarga), com limite do porão e um refino simples | RF-SON-09, RF-SON-12, RF-RES-04, RF-VIDA-175, questão aberta 6 | 2 e 3 | Hoje coletar não serve para nada. É o menor passo que faz o espaço e os planetas virarem um jogo só. |
+| 2 | **Fabricação e cópias:** fábrica com fila, nova sonda-cópia com nome e traços, ordens básicas (explorar, minerar), trocar de cópia e árvore genealógica | RF-FAB-01 a 07, RF-SON-08, RF-ART-01 (naves) | 3 | É o "We Are Many" de fato e ainda não começou. |
+| 3 | **Pesquisa, relés e base secreta** | RF-PES, RF-COM, RF-BAS, questão aberta 1 | 3 | Completa o critério de saída da Fase 3 (perder todas as cópias e renascer na base). |
+| 4 | **Fechar a Fase 1:** mapa estelar de cima com rotas, remapeamento de teclas, tela de menu, configurações e créditos | RF-GUI-18, RF-NAV-01, RF-NAV-08, RF-UI-01, RF-UI-04, RF-ART-05 | 1 | O critério de saída já é atendido; falta o acabamento, e o mapa de cima fica mais útil quando houver cópias para acompanhar. |
+| 5 | **Luas, cinturões e gasosos com luas**, e NASA Exoplanet Archive no pipeline | RF-SYS-01 a 03, 05, RF-NAV-04, RF-SON-11, RF-SUP-14, tarefa C4 de [TODO-PLANETAS-E-3D.md](TODO-PLANETAS-E-3D.md) | 2 e 4 | Dá destino às cópias e mais fontes de recurso. |
+| 6 | **Sondas que trabalham fora da tela** | RF-SON-10, RF-SAV-04, RF-ONL-06 | 2 | Os planetas já andam sem o jogador; as sondas ainda param. |
+| 7 | **Superfície:** camadas do mapa para o jogador, clima global que evolui e limite térmico da terraformação | RF-SUP-05, 07, 15, questão aberta 8 | 4 | Fecha o critério de saída da Fase 4. |
+| 8 | **Vida, o que falta:** trazer a calibração longa para as metas (poucas metrópoles, fome acima da meta, lugares que morrem cedo; [CALIBRACAO-LONGA.md](CALIBRACAO-LONGA.md)), o que está em aberto nas seções 16 e 19 a 21 do REQUISITOS-VIDA.md (caixa e falência, arte dos elementos novos, doenças, evolução, colonos humanos) e decidir o futuro da mente generativa | REQUISITOS-VIDA.md, RF-MEN-05 e 06, RF-SUP-10, 12 | 5 e 6 | A vida é a metade mais forte; o que falta é equilíbrio e a decisão sobre qual mente é o padrão. |
+| 9 | **Desempenho e save:** o planeta da tela no Worker e o save como diff | RNF-VIDA-01, RNF-10, RNF-01 | 5 | Mapas de até 2048×1024 com muitos lugares vivos ainda pesam na thread principal, e o save cresce com cada planeta visitado. |
+| 10 | **Ameaças e narrativa:** sondas rivais, Enxame, combate, marcos, tutorial | RF-AME, RF-GUI-19, RF-UI-03 | 6 | Dá tensão e um fim de ato à campanha. |
+| 11 | **Coop** e **escala** | RF-ONL, RNF-08, 09, Fase 8 | 7 e 8 | |
 
 ---
 
@@ -727,7 +757,7 @@ O que foi implementado gerou requisitos novos e mudou a ordem do que falta. A li
 4. **Fator de compressão dos sistemas:** escala logarítmica ou fator fixo? A decisão sai do Spike 2, testando as duas.
 5. **Universo público:** confirmar, mais adiante, se vale a pena além do coop por convite.
 6. **Custo das ferramentas do 2D:** sair dos recursos que as sondas trazem (RF-SON-12), da energia da nave ou de uma recarga por tempo? (Também no REQUISITOS-VIDA.md, seção 17.)
-7. **Ordem do backlog** (seção 8.1): a sugestão é começar pelo save, que protege tudo o que já foi construído.
+7. **Ordem do backlog** (seção 8.1): a sugestão de 20/10/2026 era começar pelo save, que já foi feito. A de 06/12/2026 é ligar as duas metades (os recursos pagam as ferramentas) e depois começar a replicação.
 8. **Limite térmico da terraformação** (RF-SUP-15): resfriar e aquecer devem continuar limitados por tile (−150 a +400 K), passar a depender da temperatura base do planeta, ou só ser vencidos por mudanças globais (espelhos orbitais, atmosfera, cometas)? Sugestão: manter o limite por tile como "ajuste local" e exigir ações globais, pagas e lentas, para mover a temperatura média; mostrar sempre o limite na interface.
 
 ---
@@ -799,6 +829,7 @@ O que foi implementado gerou requisitos novos e mudou a ordem do que falta. A li
 | 05/11/2026 | Pouso em 3D feito (RF-SUP-16). Três escolhas fora do que a decisão acima previa: o pouso sozinho também pede o motor ligado, para a nave parada poder olhar o chão de perto; a volta pelo zoom nasce na altitude do zoom (até 2,9 raios, para continuar em órbita), e não a 0,05 raio, ou o gesto de afastar viraria um salto para dentro; o nivelamento perto do chão só desfaz a rolagem, para a nave conseguir apontar para baixo. |
 | 05/11/2026 | O tempo passa nos planetas que não estão sendo olhados: ao voltar, o motor põe em dia os anos perdidos, com teto de 200 anos e 5 s de máquina; o que passar disso vira uma nota na crônica. |
 | 05/11/2026 | Levar uma espécie a outro planeta custa carga, coletada na superfície de origem e levada no porão. Fora da faixa de temperatura ela morre, e a ficha diz por quê. A Terra inicial continua de graça. |
+| 06/12/2026 | Revisão do documento contra a `development` (PR #60), a pedido do Joab. A visão ganhou o objetivo do jogador (seção 1.1: espalhar a linhagem e a vida pela galáxia, sem vitória obrigatória) e o retrato de onde o jogo está (seção 1.2); o passo 4 do ciclo virou "Transformar e cultivar"; entrou o pilar "Mundos que vivem sozinhos" e a seção 4.16 (mente das pessoas). Nada foi removido. O backlog (seção 8.1) passa a pôr a ligação entre as metades e a replicação à frente do resto. |
 
 ## 13. Registro de remoções
 
