@@ -334,7 +334,7 @@ export const genMentePart = {
     }
     const fertil = adulto && this.age[i] < elderAge(sp, 0) && !p.gravida && !p.filhos.some((f) => {
       const j = this.indexOfUid(f);
-      return j >= 0 && this.age[j] < 1.5;
+      return j >= 0 && this.age[j] < GEN.intervalo;
     });
     if (fertil) p.desejo = Math.min(1, p.desejo + (dt / GEN.desejo) * (this.energy[i] > 0.5 ? 1 : 0.2));
     else p.desejo = Math.max(0, p.desejo - dt / 30);

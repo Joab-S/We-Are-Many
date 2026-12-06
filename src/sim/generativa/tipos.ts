@@ -339,6 +339,8 @@ export const GEN = {
   gestacao: 0.75,
   anda: 3,
   come: 4,
+  /** Idade (anos) que o filho mais novo precisa ter para a mãe poder engravidar de novo (o colo ocupa o corpo). */
+  intervalo: 1.5,
   /** Energia mínima para conceber e o que a gravidez e o colo custam a mais de metabolismo e de passo. */
   conceber: 0.6,
   custoGravidez: 0.35,

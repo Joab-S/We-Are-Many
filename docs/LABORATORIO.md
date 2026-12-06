@@ -18,6 +18,7 @@ O laboratório mede só a **mente generativa**, que é a base da mente única. A
 | Varredura de parâmetros (cada número pela metade e em dobro) | `npm run lab:varredura`, ou em 4 partes paralelas com `PARTE=0..3 TOTAL=4` e depois `JUNTAR=1 TOTAL=4` (cerca de 15 min em 4 núcleos) |
 | Grade do tempo (dias por ano × gasto do corpo × comida) | `GRADE=tempo npm run lab:varredura` (as mesmas partes) |
 | Grade do longe (pensar menos longe da tela) | `GRADE=longe npm run lab:varredura` |
+| Grade da gente (quantos começam, intervalo entre filhos, energia para conceber, gravidez) | `GRADE=gente npm run lab:varredura`; `SO='1 dia: base;1 dia: 12 pessoas'` roda só essas |
 | Testes das contas | `npx vitest run src/lab` |
 
 Sem `GRAVAR`, o relatório vai para `lab-resultados/<variante>.md` e `.json`, fora do git. No PowerShell, defina as variáveis com `$env:VARIANTE="ano-2-dias"` antes do comando.

@@ -24,6 +24,8 @@ export interface Variante {
   descricao: string;
   gen?: Partial<Record<keyof typeof GEN, number>>;
   anoSegundos?: number;
+  /** Quantas pessoas começam (no lugar do `gente` da configuração). */
+  gente?: number;
 }
 
 export const VARIANTES: Record<string, Variante> = {
@@ -160,7 +162,7 @@ const opcoes = (cfg: Config, v: Variante): OpcoesCorrida => ({ anos: cfg.anos, a
 export function experimentoViver(cfg: Config, v: Variante, cenarios: NomeCenario[]): Record<string, Record<string, Medida>> {
   const out: Record<string, Record<string, Medida>> = {};
   for (const cenario of cenarios) {
-    const cs = cfg.sementes.map((semente) => comVariante(v, () => rodar(montar({ cenario, semente, gente: { sorteio: cfg.gente } }), opcoes(cfg, v))));
+    const cs = cfg.sementes.map((semente) => comVariante(v, () => rodar(montar({ cenario, semente, gente: { sorteio: v.gente ?? cfg.gente } }), opcoes(cfg, v))));
     out[cenario] = juntar(cs);
   }
   return out;

@@ -820,7 +820,7 @@ export const genFisicaPart = {
         const pm = mae === i ? p : pj;
         const temBebe = pm.filhos.some((f) => {
           const k = this.indexOfUid(f);
-          return k >= 0 && this.age[k] < 1.5;
+          return k >= 0 && this.age[k] < GEN.intervalo;
         });
         if (!pm.gravida && !temBebe && this.energy[mae] >= GEN.conceber && rnd() < 0.75) {
           pm.gravida = this.year + GEN.gestacao;

@@ -7,6 +7,7 @@
  *   PARTE=0 TOTAL=4 npm run lab:varredura    um quarto das variantes (rode as quatro partes em paralelo)
  *   JUNTAR=1 npm run lab:varredura           junta as partes e escreve lab-resultados/varredura.md
  *   GRADE=tempo ...                          a grade do tempo (dias por ano × comida), em lab-resultados/grade-tempo.md
+ *   GRADE=gente ...                          menos gente e filho mais caro, no ano de 1 e de 2 dias
  */
 import { it } from 'vitest';
 import type { Trait } from '../IAUS/npc/pessoa/traits';
@@ -79,7 +80,40 @@ function gradeDoLonge(): Variante[] {
   return out;
 }
 
+/**
+ * Menos gente e filho mais caro (`GRADE=gente`): quantos começam, a idade do mais novo para a mãe engravidar de novo,
+ * a energia para conceber e o tempo de gravidez. Nada de teto: a população se acerta pelo que o filho custa. Cada
+ * combinação roda no ano de 1 dia e no de 2 dias (o mato rebrotando nos mesmos dias vividos).
+ */
+function gradeDaGente(): Variante[] {
+  const dois = { diasPorAno: 2, rebrota: GEN.rebrota / 2, estacao: 2 * GEN.dia };
+  const casos: [string, Variante['gen'], number?][] = [
+    ['base', {}],
+    ['8 pessoas', {}, 8],
+    ['10 pessoas', {}, 10],
+    ['intervalo 3', { intervalo: 3 }],
+    ['intervalo 5', { intervalo: 5 }],
+    ['conceber 0,75', { conceber: 0.75 }],
+    ['conceber 0,85', { conceber: 0.85 }],
+    ['gestação 1,5', { gestacao: 1.5 }],
+    ['10 pessoas, intervalo 3, conceber 0,75', { intervalo: 3, conceber: 0.75 }, 10],
+    ['10 pessoas, intervalo 3, conceber 0,75, gestação 1,5', { intervalo: 3, conceber: 0.75, gestacao: 1.5 }, 10],
+    ['8 pessoas, intervalo 4, conceber 0,8, gestação 1,5', { intervalo: 4, conceber: 0.8, gestacao: 1.5 }, 8],
+    ['12 pessoas', {}, 12],
+    ['12 pessoas, intervalo 3', { intervalo: 3 }, 12],
+    ['intervalo 3, conceber 0,75', { intervalo: 3, conceber: 0.75 }],
+    ['12 pessoas, intervalo 3, conceber 0,75', { intervalo: 3, conceber: 0.75 }, 12],
+  ];
+  const out: Variante[] = [];
+  for (const [nome, gen, gente] of casos) {
+    out.push({ nome: `1 dia: ${nome}`, descricao: '', gen, gente });
+    out.push({ nome: `2 dias: ${nome}`, descricao: '', gen: { ...gen, ...dois }, gente });
+  }
+  return out;
+}
+
 function variantes(): Variante[] {
+  if (env.GRADE === 'gente') return gradeDaGente();
   if (env.GRADE === 'tempo') return gradeDoTempo();
   if (env.GRADE === 'longe') return gradeDoLonge();
   const out: Variante[] = [{ nome: 'base', descricao: 'a mente de hoje' }];
@@ -129,12 +163,15 @@ const COLUNAS_TEMPO: [string, string, (x: number) => string][] = [
   ['diasVividos', 'Dias vividos em 20 anos', (x) => x.toFixed(0)],
   ['sobrevivencia', 'Sobrevivem', (x) => `${Math.round(100 * x)}%`],
   ['populacao', 'Gente fim/posta', (x) => x.toFixed(2)],
+  ['nascidos', 'Nascidos', (x) => x.toFixed(1)],
   ['mortesFome', 'Fome', (x) => x.toFixed(1)],
+  ['mortesPredador', 'Predador', (x) => x.toFixed(1)],
   ['satisfeito', 'Satisfeito', (x) => `${Math.round(100 * x)}%`],
   ['entediadoSatisfeito', 'Satisfeito e entediado', (x) => `${(100 * x).toFixed(1)}%`],
   ['atosLivresPorAno', 'Atos livres/ano', (x) => x.toFixed(1)],
   ['social', 'Social', (x) => `${(100 * x).toFixed(1)}%`],
   ['amigosPorPessoa', 'Laços bons', (x) => x.toFixed(2)],
+  ['msPorAno', 'ms/ano', (x) => x.toFixed(0)],
   ['msPorSegundo', 'ms por s de jogo', (x) => x.toFixed(1)],
 ];
 
@@ -150,6 +187,7 @@ it('varredura de parâmetros', async () => {
       if (fs.existsSync(f)) linhas.push(...(JSON.parse(fs.readFileSync(f, 'utf8')) as Linha[]));
     }
     const ordem = variantes().map((v) => v.nome);
+    // SO=a;b roda só as variantes com esses nomes.
     linhas.sort((a, b) => ordem.indexOf(a.nome) - ordem.indexOf(b.nome));
     const cols = env.GRADE ? COLUNAS_TEMPO : COLUNAS;
     const md = [
@@ -164,7 +202,8 @@ it('varredura de parâmetros', async () => {
   }
   const parte = Number(env.PARTE ?? 0);
   const cfg = { sementes: env.SEMENTES ? env.SEMENTES.split(',').map(Number) : SEMENTES_TREINO.slice(0, 3), anos: Number(env.ANOS ?? 20), gente: Number(env.GENTE ?? 16), relogio: () => performance.now() };
-  const minhas = variantes().filter((_, k) => k % total === parte);
+  const so = env.SO ? env.SO.split(';') : null;
+  const minhas = variantes().filter((v) => !so || so.includes(v.nome)).filter((_, k) => k % total === parte);
   const linhas: Linha[] = [];
   for (const v of minhas) {
     linhas.push(comVariante(v, () => medir(v, cfg)));

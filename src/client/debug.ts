@@ -23,5 +23,8 @@ declare global {
  * generativo (src/sim/generativa), sem vila nenhuma. Sem isto, o mundo é o de sempre.
  */
 export const GENERATIVA = typeof location !== 'undefined' && new URLSearchParams(location.search).get('mente') === 'generativa';
-/** Quantas pessoas um planeta novo recebe no mundo generativo. */
-export const GENERATIVA_GENTE = 60;
+/**
+ * Quantas pessoas um planeta novo recebe no mundo generativo. Era 60; com três quartos da gente no começo o mundo
+ * custa menos e ninguém vive pior (docs/lab/grade-gente-2026-12-06.md: 12 em vez de 16 no laboratório).
+ */
+export const GENERATIVA_GENTE = 45;
