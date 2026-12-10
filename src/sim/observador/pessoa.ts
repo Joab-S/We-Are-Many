@@ -25,6 +25,8 @@ export interface OpcaoDebug {
   porNec: { nome: string; valor: number }[];
   lente: number;
   adiante: number;
+  /** O alívio que ela espera dar a outra pessoa (pesado pelo jeito e pelo laço). */
+  outro: number;
   /** O que ela espera conseguir em seguida ("comer o que dá para comer"), quando encadeia. */
   cadeia: string;
   confianca: number;
@@ -118,6 +120,7 @@ export function menteDebug(eco: Ecosystem, i: number): MenteDebug | null {
       porNec: NEC.map((nec, k) => ({ nome: NOME_DA_NEC[nec], valor: o.porNec[k] })).filter((x) => Math.abs(x.valor) >= 0.005).sort((a, b) => Math.abs(b.valor) - Math.abs(a.valor)),
       lente: o.lente,
       adiante: o.adiante,
+      outro: o.outro,
       cadeia: o.cadeia ? (o.habito ? o.cadeia.split(' → ').map(nomeDoAto).join(' → ') : o.cadeia.includes(' ') ? o.cadeia : nomeDaTag(o.cadeia)) : '',
       confianca: o.conf,
       custo: o.custo,

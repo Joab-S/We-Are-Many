@@ -20,6 +20,7 @@ export function opcaoHtml(o: OpcaoDebug, melhor: number): string {
   const nec = o.porNec.map((n) => kv(esc(n.nome), meter(Math.abs(n.valor) / 0.6, sinal(n.valor), n.valor < 0 ? 'bad' : 'info'))).join('');
   const extras = [
     Math.abs(o.lente) >= 0.005 ? kv('lentes', meter(Math.abs(o.lente) / 0.6, sinal(o.lente), o.lente < 0 ? 'bad' : 'info')) : '',
+    o.outro >= 0.005 ? kv('o alívio do outro', meter(o.outro / 0.6, sinal(o.outro), 'info'), '') : '',
     o.adiante >= 0.005 ? kv('o que vem depois', meter(o.adiante / 0.6, sinal(o.adiante), 'info'), esc(o.cadeia)) : '',
   ].join('');
   const fatores = o.fatores.map((f) => kv(esc(f.nome), meter(f.valor, num(f.valor)))).join('');

@@ -245,13 +245,38 @@ export interface MundoGen {
 
 /** Os números da física e do aprendizado. */
 export const GEN = {
-  /** O corpo vive `ritmo` vezes mais devagar que o metabolismo dos bichos: a pessoa come umas vezes por minuto. */
-  ritmo: 4,
+  /**
+   * O corpo vive `ritmo` vezes mais devagar que o metabolismo dos bichos: a pessoa come umas vezes por dia. Era 4; com
+   * o ano de um dia, 12 deixa tempo livre sem matar de fome (Laboratório da Vida, grade do tempo).
+   */
+  ritmo: 12,
   /** Um dia (s): metade de luz, metade de escuro. */
   dia: 60,
+  /**
+   * Dias vividos por ano do mundo: a ponte entre os dois relógios. O que é do corpo e da mente (fome, sede, sono, a
+   * duração de um ato) se mede em segundos de dia; o que é do mundo (idade, gravidez, o mato rebrotar, as estações) se
+   * mede em anos. No jogo, o ano do mundo generativo dura `dia × diasPorAno` segundos (`ANO_DA_MENTE`). Com 1, uma
+   * pessoa vive uns 60 dias; antes, com o ano de 12 s, vivia uns 12. Escolhido no Laboratório da Vida
+   * (docs/lab/grade-tempo-2026-12-06.md): com 2 ou 4 dias por ano a comida e os filhos ainda não aguentam.
+   */
+  diasPorAno: 1,
   /** Intervalo entre pensamentos (s) perto da tela e longe dela, e quantas opções passam ao IAUS. */
   pensar: 1,
-  pensarLonge: 2.5,
+  pensarLonge: 4,
+  /** De quanto em quanto tempo (s) e até onde (tiles) a pessoa nota um bicho bravo chegando, mesmo sem pensar. */
+  susto: 0.5,
+  sustoRaio: 5,
+  /** O que o bicho bravo pesa no corte barato (0 = corte só pelo benefício) e se as ideias sobre ele sempre entram. */
+  riscoNoCorte: 0,
+  saliente: 1,
+  /** Fiz e nada veio na hora: o quanto isso conta como conhecer o ato (0 = o ato segue novo até render). */
+  conhecer: 1,
+  /**
+   * Longe da tela, quantas vezes mais devagar pensa quem já está fazendo o ato no lugar (o ato longo). Com o ano de um
+   * dia, pensar a cada 4 s longe da tela (era 2,5) e o dobro disso no meio de um ato poupam 30% do custo sem mudar quem
+   * sobrevive (Laboratório da Vida, grade do longe).
+   */
+  atoLongo: 2,
   K: 8,
   KLonge: 5,
   /**
@@ -262,6 +287,8 @@ export const GEN = {
    */
   jeito: 1,
   tracoNec: 1,
+  /** O quanto o alívio que a pessoa espera dar a outra conta como benefício para ela (0 desliga). */
+  empatia: 1,
   janela: 0.85,
   topN: 3,
   /** Até onde se vê em campo aberto (tiles); no alto vê mais, no mato fechado e à noite menos. */
@@ -275,12 +302,12 @@ export const GEN = {
   respeito: 220,
   desejo: 15,
   /**
-   * Estações no relógio da pessoa (s): um ciclo inteiro de verão a verão, separado do ano do mundo (que dura menos
-   * que uma refeição). Onde a estação é forte (amplitude 1), o mato dá até `invernoComida` a menos no fundo do
+   * Estações (s): um ciclo inteiro de verão a verão. Com um dia por ano, o ciclo é o próprio ano do mundo generativo
+   * (era de 120 s, quando o ano do mundo durava menos que uma refeição). Onde a estação é forte (amplitude 1), o mato dá até `invernoComida` a menos no fundo do
    * inverno e o mesmo a mais no auge do verão, e a temperatura varia `invernoFrio` K para cada lado: a média do
    * ciclo não muda, só a época. No frio a comida guardada estraga até `invernoEstraga` mais devagar e a semente não brota.
    */
-  estacao: 120,
+  estacao: 60,
   invernoComida: 0.5,
   invernoFrio: 6,
   invernoEstraga: 0.7,
@@ -294,9 +321,12 @@ export const GEN = {
   golpe: 0.3,
   grande: 150,
   revide: 0.35,
-  /** O que um bocado do mato dá de energia (vezes o quanto há para comer) e em quantos anos o tile rebrota. */
-  bocado: 0.3,
-  rebrota: 18,
+  /**
+   * O que um bocado do mato dá de energia (vezes o quanto há para comer) e em quantos anos o tile rebrota. Eram 0,3 e
+   * 18 anos (3,6 dias com o ano de 12 s); com um dia por ano, 0,45 e 1,8 anos (1,8 dia).
+   */
+  bocado: 0.45,
+  rebrota: 1.8,
   /** O que cabe na mão, de cada material. */
   mao: 3,
   /** Materiais que cobrem alguém: com tanto (galho 1, pedra 2, tronco 3) o monte abriga por inteiro. */
@@ -317,6 +347,8 @@ export const GEN = {
   gestacao: 0.75,
   anda: 3,
   come: 4,
+  /** Idade (anos) que o filho mais novo precisa ter para a mãe poder engravidar de novo (o colo ocupa o corpo). */
+  intervalo: 1.5,
   /** Energia mínima para conceber e o que a gravidez e o colo custam a mais de metabolismo e de passo. */
   conceber: 0.6,
   custoGravidez: 0.35,
@@ -345,6 +377,9 @@ export const GEN = {
   atos: 10,
   linha: 12,
 } as const;
+
+/** Segundos do ano do mundo generativo no jogo (`dia × diasPorAno`). */
+export const ANO_DA_MENTE = GEN.dia * GEN.diasPorAno;
 
 export const zeros = (): number[] => new Array<number>(N).fill(0);
 export const chave = (v: Verbo, tag: string): string => `${v}|${tag}`;

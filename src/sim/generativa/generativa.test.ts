@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aprender, contar, contextualizar, creditar, encadear, herdar, lembrarAto, novaPessoa, prever, valor, vencer } from './crencas';
+import { aprender, contar, novaCrenca, contextualizar, creditar, encadear, herdar, lembrarAto, novaPessoa, prever, valor, vencer } from './crencas';
 import { GEN, N, NI, zeros } from './tipos';
 
 const vivido = { tipo: 'vivido' as const, de: 0, em: 1 };
@@ -48,7 +48,7 @@ describe('crenças: o que a pessoa espera e como corrige', () => {
 
   it('a aposta que não rende vence, e a crença nela encolhe', () => {
     const p = novaPessoa(0);
-    p.crencas['largar|galho'] = { e: efeito({ frio: -0.4 }), c: 0.5, o: vivido, n: 3 };
+    novaCrenca(p, 'largar|galho', { e: efeito({ frio: -0.4 }), c: 0.5, o: vivido, n: 3 });
     lembrarAto(p, -3, 'largar', ['galho'], 1);
     vencer(p, 1 + GEN.espera + 1);
     expect(p.atos).toHaveLength(0);
@@ -117,7 +117,7 @@ describe('hábitos: a sequência que rende vira uma opção só', () => {
 describe('o que passa de um para o outro', () => {
   it('o filho herda parte do que os pais sabem, mais fraco e menos certo, e nunca o instinto de novo', () => {
     const mae = novaPessoa(0);
-    mae.crencas['largar|semente'] = { e: efeito({ fome: -0.4 }), c: 0.8, o: vivido, n: 5 };
+    novaCrenca(mae, 'largar|semente', { e: efeito({ fome: -0.4 }), c: 0.8, o: vivido, n: 5 });
     mae.lentes.push({ v: 'dormir', c: 'abrigo', d: efeito({ frio: -0.3 }), f: 0.8, o: vivido });
     const filho = novaPessoa(10);
     herdar(filho, [{ uid: 7, p: mae }], 10);
@@ -131,7 +131,7 @@ describe('o que passa de um para o outro', () => {
 
   it('conversar passa uma crença com ruído, pesada pela confiança em quem fala', () => {
     const sabe = novaPessoa(0);
-    sabe.crencas['acender|galho'] = { e: efeito({ frio: -0.5, medo: -0.2 }), c: 0.9, o: vivido, n: 9 };
+    novaCrenca(sabe, 'acender|galho', { e: efeito({ frio: -0.5, medo: -0.2 }), c: 0.9, o: vivido, n: 9 });
     const confia = novaPessoa(0);
     const desconfia = novaPessoa(0);
     const rnd = () => 0.5;

@@ -10,12 +10,18 @@ O laboratório mede só a **mente generativa**, que é a base da mente única. A
 
 | O quê | Comando |
 | --- | --- |
-| A linha de base, nas sementes de prova | `npm run lab` (cerca de 7 min) |
+| A linha de base, nas sementes de prova | `npm run lab` (cerca de 40 min num núcleo), ou em 4 partes paralelas: `PARTE=0..3 TOTAL=4 npm run lab` e depois `JUNTAR=1 TOTAL=4 npm run lab` (cerca de 12 min) |
 | Gravar a linha de base | `GRAVAR=1 npm run lab` (escreve `docs/lab/linha-de-base.json` e `.md`) |
 | Uma variante, comparada com a linha de base | `VARIANTE=ano-2-dias npm run lab` |
 | Rápido, enquanto mexe | `SEMENTES=treino ANOS=10 GENTE=10 TRACOS=kindness,sociability CENARIOS=vale npm run lab` (`TRACOS=nenhum` pula os gêmeos) |
 | Com a câmera em cima do grupo (detalhe de perto) | `PERTO=1 npm run lab` |
 | Varredura de parâmetros (cada número pela metade e em dobro) | `npm run lab:varredura`, ou em 4 partes paralelas com `PARTE=0..3 TOTAL=4` e depois `JUNTAR=1 TOTAL=4` (cerca de 15 min em 4 núcleos) |
+| Grade do tempo (dias por ano × gasto do corpo × comida) | `GRADE=tempo npm run lab:varredura` (as mesmas partes) |
+| Grade do longe (pensar menos longe da tela) | `GRADE=longe npm run lab:varredura` |
+| Grade da gente (quantos começam, intervalo entre filhos, energia para conceber, gravidez) | `GRADE=gente npm run lab:varredura`; `SO='1 dia: base;1 dia: 12 pessoas'` roda só essas |
+| Grade do perigo (conhecer o ato, susto, saliência, risco no corte; cada um desligado sozinho) | `GRADE=perigo npm run lab:varredura` |
+| Grade do custo (pensar menos longe, olhar o bicho menos vezes, menos opções) | `GRADE=custo npm run lab:varredura` |
+| Perfil de custo (onde vai o tempo, e a impressão digital da corrida) | `npm run lab:perfil` (`PERFIL=0` só mede); o .cpuprofile abre no Chrome DevTools |
 | Testes das contas | `npx vitest run src/lab` |
 
 Sem `GRAVAR`, o relatório vai para `lab-resultados/<variante>.md` e `.json`, fora do git. No PowerShell, defina as variáveis com `$env:VARIANTE="ano-2-dias"` antes do comando.
@@ -75,7 +81,10 @@ Uma variante é um conjunto de ajustes nos números do modelo (`GEN`) e na dura�
 | Variante | O que é |
 | --- | --- |
 | `base` | A mente como está na `development` |
-| `ano-2-dias` | O ano com 120 s (2 dias vividos), sem mexer em mais nada: a primeira olhada no passo dos dois relógios |
+| `ano-2-dias` | Dois dias vividos por ano, com o mato rebrotando nos mesmos dias |
+| `mente-antiga` | A mente de antes do ano longo: ano de 12 s, `ritmo` 4, `bocado` 0,3, mato em 18 anos, sem o alívio do outro |
+
+O ano de cada corrida é o do mundo generativo no jogo (`GEN.dia × GEN.diasPorAno`), a menos que a variante diga outro.
 
 ### Os botões da personalidade
 
@@ -88,7 +97,9 @@ Para a varredura poder mexer no peso da personalidade, quatro números saíram d
 | `janela` | 0,85 | Entram no sorteio as ideias que valem pelo menos isto da melhor |
 | `topN` | 3 | Quantas ideias, no máximo, entram no sorteio |
 
-A primeira varredura está em `docs/lab/varredura-2026-12-06.md`.
+A primeira varredura está em `docs/lab/varredura-2026-12-06.md`; a grade do tempo, em `docs/lab/grade-tempo-2026-12-06.md`; a comparação da mente nova com a antiga, em `docs/lab/comparacao-2026-12-06.md`.
+
+Depois, para o ano longo e o alívio do outro, entraram também `diasPorAno`, `empatia` e `atoLongo` (ver docs/MENTE-GENERATIVA.md).
 
 ## Limites conhecidos
 
