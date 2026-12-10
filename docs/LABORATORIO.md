@@ -20,6 +20,8 @@ O laboratório mede só a **mente generativa**, que é a base da mente única. A
 | Grade do longe (pensar menos longe da tela) | `GRADE=longe npm run lab:varredura` |
 | Grade da gente (quantos começam, intervalo entre filhos, energia para conceber, gravidez) | `GRADE=gente npm run lab:varredura`; `SO='1 dia: base;1 dia: 12 pessoas'` roda só essas |
 | Grade do perigo (conhecer o ato, susto, saliência, risco no corte; cada um desligado sozinho) | `GRADE=perigo npm run lab:varredura` |
+| Grade do custo (pensar menos longe, olhar o bicho menos vezes, menos opções) | `GRADE=custo npm run lab:varredura` |
+| Perfil de custo (onde vai o tempo, e a impressão digital da corrida) | `npm run lab:perfil` (`PERFIL=0` só mede); o .cpuprofile abre no Chrome DevTools |
 | Testes das contas | `npx vitest run src/lab` |
 
 Sem `GRAVAR`, o relatório vai para `lab-resultados/<variante>.md` e `.json`, fora do git. No PowerShell, defina as variáveis com `$env:VARIANTE="ano-2-dias"` antes do comando.

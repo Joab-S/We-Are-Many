@@ -131,7 +131,23 @@ function gradeDoPerigo(): Variante[] {
   return out;
 }
 
+/** O custo (`GRADE=custo`): pensar menos longe da tela, olhar o bicho menos vezes, levar menos opções ao IAUS. */
+function gradeDoCusto(): Variante[] {
+  const casos: [string, Variante['gen']][] = [
+    ['base', {}],
+    ['susto 1 s', { susto: 1 }],
+    ['pensarLonge 5', { pensarLonge: 5 }],
+    ['pensarLonge 6', { pensarLonge: 6 }],
+    ['atoLongo 3', { atoLongo: 3 }],
+    ['KLonge 4', { KLonge: 4 }],
+    ['susto 1 s, pensarLonge 5', { susto: 1, pensarLonge: 5 }],
+    ['susto 1 s, pensarLonge 5, atoLongo 3', { susto: 1, pensarLonge: 5, atoLongo: 3 }],
+  ];
+  return casos.map(([nome, gen]) => ({ nome, descricao: '', gen }));
+}
+
 function variantes(): Variante[] {
+  if (env.GRADE === 'custo') return gradeDoCusto();
   if (env.GRADE === 'perigo') return gradeDoPerigo();
   if (env.GRADE === 'gente') return gradeDaGente();
   if (env.GRADE === 'tempo') return gradeDoTempo();

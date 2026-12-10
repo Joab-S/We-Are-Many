@@ -77,10 +77,18 @@ export function valor(u: readonly number[], e: readonly number[]): number {
 
 /** As tags que contam de um alvo, da mais forte para a mais fraca (no máximo quatro). */
 export function principais(tags: Record<string, number>, max = 4): [string, number][] {
-  return Object.entries(tags)
-    .filter(([, w]) => w >= 0.1)
-    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
-    .slice(0, max);
+  // As `max` de maior peso (empate pela tag em ordem alfabética), sem ordenar a lista inteira: é chamada a cada ideia.
+  const out: [string, number][] = [];
+  for (const t in tags) {
+    const w = tags[t];
+    if (!(w >= 0.1)) continue;
+    let k = out.length;
+    while (k > 0 && (out[k - 1][1] < w || (out[k - 1][1] === w && t < out[k - 1][0]))) k--;
+    if (k >= max) continue;
+    out.splice(k, 0, [t, w]);
+    if (out.length > max) out.length = max;
+  }
+  return out;
 }
 
 export interface Previsao {
@@ -94,18 +102,34 @@ export interface Previsao {
   tag: string;
 }
 
-/** As crenças da pessoa arrumadas por verbo (refeito a cada pensamento: é barato e evita montar a chave a cada consulta). */
+/**
+ * As crenças da pessoa arrumadas por verbo (evita montar a chave a cada consulta). Montado uma vez por pessoa e
+ * mantido em dia por `novaCrenca`, na mesma ordem em que as crenças nasceram.
+ */
 export type PorVerbo = Map<string, Map<string, Crenca>>;
-export function porVerbo(p: PessoaGen): PorVerbo {
-  const out: PorVerbo = new Map();
-  for (const k in p.crencas) {
-    const at = k.indexOf('|');
-    const v = k.slice(0, at);
-    let m = out.get(v);
-    if (!m) out.set(v, (m = new Map()));
-    m.set(k.slice(at + 1), p.crencas[k]);
+const INDICE = new WeakMap<Record<string, Crenca>, PorVerbo>();
+const indexar = (out: PorVerbo, k: string, cr: Crenca): void => {
+  const at = k.indexOf('|');
+  const v = k.slice(0, at);
+  let m = out.get(v);
+  if (!m) out.set(v, (m = new Map()));
+  m.set(k.slice(at + 1), cr);
+};
+export function porVerbo(p: Pick<PessoaGen, 'crencas'>): PorVerbo {
+  let out = INDICE.get(p.crencas);
+  if (!out) {
+    out = new Map();
+    for (const k in p.crencas) indexar(out, k, p.crencas[k]);
+    INDICE.set(p.crencas, out);
   }
   return out;
+}
+/** Toda crença nova nasce por aqui (é o que mantém `porVerbo` em dia). */
+export function novaCrenca(p: Pick<PessoaGen, 'crencas'>, k: string, cr: Crenca): Crenca {
+  p.crencas[k] = cr;
+  const idx = INDICE.get(p.crencas);
+  if (idx) indexar(idx, k, cr);
+  return cr;
 }
 
 const SEM_CRENCA = new Map<string, Crenca>();
@@ -178,7 +202,7 @@ export function aprender(p: PessoaGen, v: Verbo, tags: Record<string, number>, e
   for (const [t, w] of ts) {
     const k = chave(v, t);
     let cr = p.crencas[k];
-    if (!cr) cr = p.crencas[k] = { e: zeros(), c: 0, o, n: 0 };
+    if (!cr) cr = novaCrenca(p, k, { e: zeros(), c: 0, o, n: 0 });
     for (let n = 0; n < N; n++) cr.e[n] = lim(cr.e[n] + (passo * (real[n] - esperado[n]) * w) / den, -1.5, 1.5);
     cr.c += (1 - cr.c) * 0.3 * Math.min(1, passo / GEN.aprende);
     cr.n++;
@@ -202,7 +226,7 @@ export function aprender(p: PessoaGen, v: Verbo, tags: Record<string, number>, e
 export function conhecer(p: PessoaGen, v: Verbo, tags: Record<string, number>, passo: number, o: Origem): void {
   for (const [t] of principais(tags)) {
     const k = chave(v, t);
-    const cr = (p.crencas[k] ??= { e: zeros(), c: 0, o, n: 0 });
+    const cr = p.crencas[k] ?? novaCrenca(p, k, { e: zeros(), c: 0, o, n: 0 });
     cr.c += (1 - cr.c) * 0.3 * Math.min(1, passo / GEN.aprende);
     cr.n++;
   }
@@ -238,8 +262,19 @@ export function contextualizar(p: PessoaGen, v: Verbo, ctx: Record<string, numbe
   // Teto da tabela: saem as contas com menos amostras.
   const ks = Object.keys(p.contextos);
   if (ks.length > 48) {
-    ks.sort((a, b) => p.contextos[a].nCom + p.contextos[a].nSem - (p.contextos[b].nCom + p.contextos[b].nSem) || (a < b ? -1 : 1));
-    for (const k of ks.slice(0, ks.length - 48)) delete p.contextos[k];
+    // As poucas que sobram do teto, uma a uma (a de menos amostras; no empate, a primeira em ordem alfabética), sem
+    // ordenar a tabela inteira: é a mesma escolha que a ordenação faria.
+    const amostras = (k: string) => p.contextos[k].nCom + p.contextos[k].nSem;
+    for (let sai = ks.length - 48; sai > 0; sai--) {
+      let pior = -1;
+      for (let j = 0; j < ks.length; j++) {
+        const k = ks[j];
+        if (k === '' || (pior >= 0 && (amostras(k) > amostras(ks[pior]) || (amostras(k) === amostras(ks[pior]) && k > ks[pior])))) continue;
+        pior = j;
+      }
+      delete p.contextos[ks[pior]];
+      ks[pior] = '';
+    }
   }
   for (const k of Object.keys(p.contextos)) {
     if (!k.startsWith(pre)) continue;
@@ -309,7 +344,7 @@ export function creditar(p: PessoaGen, ref: number, real: readonly number[], ano
     for (const t of a.tags) {
       const k = chave(a.v, t);
       let cr = p.crencas[k];
-      if (!cr) cr = p.crencas[k] = { e: zeros(), c: 0, o: { tipo: 'vivido', de: 0, em: ano }, n: 0 };
+      if (!cr) cr = novaCrenca(p, k, { e: zeros(), c: 0, o: { tipo: 'vivido', de: 0, em: ano }, n: 0 });
       // Só o que aliviou conta: o ato antigo não leva a culpa do que o de agora custou.
       for (let i = 0; i < N; i++) if (real[i] < 0) cr.e[i] = lim(cr.e[i] + (GEN.aprende * GEN.depois * real[i]) / a.tags.length, -1.5, 1.5);
       cr.c += (1 - cr.c) * 0.25;
@@ -394,7 +429,7 @@ export function herdar(filho: PessoaGen, pais: { uid: number; p: PessoaGen }[], 
       if (ja && ja.o.tipo === 'instinto') continue;
       const e = cr.e.map((x) => x * GEN.herda);
       if (ja) for (let i = 0; i < N; i++) ja.e[i] = (ja.e[i] + e[i]) / 2;
-      else filho.crencas[k] = { e, c: cr.c * 0.5, g: cr.g ? { ...cr.g } : undefined, o: { tipo: 'herdado', de: uid, em: ano }, n: 0 };
+      else novaCrenca(filho, k, { e, c: cr.c * 0.5, g: cr.g ? { ...cr.g } : undefined, o: { tipo: 'herdado', de: uid, em: ano }, n: 0 });
     }
     for (const l of p.lentes) {
       if (l.f < 0.2 || filho.lentes.some((x) => x.v === l.v && x.c === l.c) || filho.lentes.length >= 12) continue;
@@ -426,7 +461,7 @@ export function contar(de: PessoaGen, deUid: number, para: PessoaGen, fe: number
   if (melhor) {
     const cr = de.crencas[melhor];
     let ja = para.crencas[melhor];
-    if (!ja) ja = para.crencas[melhor] = { e: zeros(), c: 0, o: { tipo: 'ouvido', de: deUid, em: ano }, n: 0 };
+    if (!ja) ja = novaCrenca(para, melhor, { e: zeros(), c: 0, o: { tipo: 'ouvido', de: deUid, em: ano }, n: 0 });
     for (let i = 0; i < N; i++) ja.e[i] += (cr.e[i] * (0.8 + 0.4 * rnd()) - ja.e[i]) * peso;
     ja.c = Math.max(ja.c, cr.c * peso);
     if (cr.g) {

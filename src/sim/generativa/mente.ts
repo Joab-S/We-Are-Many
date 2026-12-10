@@ -27,7 +27,8 @@ import { B } from '../live';
 import { wrapDx } from '../settlement';
 import { elderAge } from '../eco/helpers';
 import { GESTURE } from '../eco/constants';
-import { tileHash } from '../../procgen/surface';
+import { decorAt, Decor, isTree, tileHash } from '../../procgen/surface';
+import { isRockyBiome } from '../../procgen/biomes';
 import { aprender, conhecer, contextualizar, creditar, encadear, esperaTer, esquecer, falharHabito, lembrarAto, lembrarLugar, porVerbo, prever, principais, valor, vencer, type Previsao } from './crencas';
 import { novoMundoGen, type Efeito, type Percepto } from './fisica';
 import { isWater } from '../eco/tiles';
@@ -172,6 +173,7 @@ const JEITO: Partial<Record<Verbo, [string, number]>> = {
 };
 
 /** Verbos que usam o que se tem na mão (os que entram na conta de "se eu tivesse isto na mão"). */
+const TR_STAT = TRAITS.map((t) => `tr.${t}`);
 const USA_MAO: Verbo[] = ['comer', 'largar', 'empilhar', 'dar', 'bater', 'cortar', 'acender', 'cuidar'];
 const MATERIAL_DA_TAG = Object.fromEntries(MATERIAIS.map((m) => [TAG_DO_MATERIAL[m], m])) as Record<string, Material>;
 
@@ -446,8 +448,9 @@ export const genMentePart = {
         if (d2 > R * R || d2 === 0) continue;
         const t = this.tileAt(tx0 + dx, ty0 + dy);
         if (!this.genPisa(i, t)) continue;
-        const tags = this.genTagsDoTile(t);
-        const com = (tags.comivel ?? 0) - 0.035 * Math.sqrt(d2);
+        // Só o que a varredura usa do tile (o mesmo que genTagsDoTile diria), sem montar as tags de cada um.
+        const comivel = this.genComivel(t);
+        const com = (comivel > 0.05 ? comivel : 0) - 0.035 * Math.sqrt(d2);
         if (com > c1v) {
           c2 = c1;
           c2v = c1v;
@@ -457,15 +460,16 @@ export const genMentePart = {
           c2 = t;
           c2v = com;
         }
-        if (tags.agua && d2 < aguaD) {
+        if (d2 < aguaD && this.nearWater(t)) {
           agua = t;
           aguaD = d2;
         }
-        if (tags.madeira && d2 < arvD) {
+        const decor = decorAt(map, t);
+        if (d2 < arvD && isTree(decor) && !this.built[t]) {
           arv = t;
           arvD = d2;
         }
-        if ((tags.pedra ?? 0) >= 0.5 && d2 < pedD) {
+        if (d2 < pedD && (decor === Decor.Boulder || isRockyBiome(map.biome[t]))) {
           ped = t;
           pedD = d2;
         }
@@ -691,7 +695,7 @@ export const genMentePart = {
     const i = m.i;
     const p = this.genDe(i);
     m.pessoa.position = { x: this.x[i], y: this.y[i] };
-    for (let k = 0; k < TRAIT_COUNT; k++) m.pessoa.setStat(`tr.${TRAITS[k]}`, this.traits[i * TRAIT_COUNT + k] / 10);
+    for (let k = 0; k < TRAIT_COUNT; k++) m.pessoa.setStat(TR_STAT[k], this.traits[i * TRAIT_COUNT + k] / 10);
     // Longe da tela a pessoa pensa mais devagar: um pensamento vale por um tempo, e as ideias que sobraram dele (as
     // que ainda cabem) são feitas em ordem, sem perceber nem gerar de novo. É o mesmo modelo, só mais grosso.
     const agora = this.year * this.yearSpan;
@@ -792,6 +796,7 @@ export const genMentePart = {
       return esperanca;
     };
     const memoMao = new Map<string, { x: number; nome: string }>();
+    const lenteDe = new Set(p.lentes.map((l) => l.v));
     const valeMao = (mat: Material, prof: number): { x: number; nome: string } => {
       const k = `${mat}${prof}`;
       let r = memoMao.get(k);
@@ -803,6 +808,20 @@ export const genMentePart = {
         if (b.tipo === 'mao' && b !== naMao) continue;
         for (const v2 of USA_MAO) {
           if (!this.genCabe(i, p, v2, b, mat)) continue;
+          // Sem crença nenhuma do verbo nas tags do alvo, nem lente, a conta daria zero (e zero não ganha de nada):
+          // não precisa ser feita.
+          if (!lenteDe.has(v2)) {
+            const mv2 = idx.get(v2);
+            if (!mv2) continue;
+            if (v2 !== 'largar' && v2 !== 'empilhar' && v2 !== 'dar') {
+              let tem = false;
+              for (const [t] of (b.ts ??= principais(b.tags))) if (mv2.has(t)) {
+                tem = true;
+                break;
+              }
+              if (!tem) continue;
+            }
+          }
           const r2 = avaliar(v2, b, mat, prof + 1);
           if (r2.total > r!.x) {
             r!.x = r2.total;
@@ -903,6 +922,7 @@ export const genMentePart = {
     ideias.sort((x, y) => y.r.total - x.r.total || VI[x.v] - VI[y.v] || y.a.id - x.a.id);
     const limite = (m.detalhe ? GEN.K : GEN.KLonge) + 10;
     const emCurso = m.brain.currentKey;
+    const bravos = perceptos.filter((b) => b.tags.perigoso);
     for (let k = 0; k < ideias.length; k++) {
       const { v, a, r } = ideias[k];
       // O que ameaça salta aos olhos: as ideias sobre o bicho bravo (fugir dele, enfrentá-lo) sempre entram na conta. O
@@ -910,7 +930,7 @@ export const genMentePart = {
       if (k >= limite && `${9000 + VI[v]}:${a.id}` !== emCurso && !(GEN.saliente && a.tags.perigoso)) continue;
       // O perigo em volta do alvo (o próprio alvo não conta quando a ideia é fugir dele ou enfrentá-lo).
       let perigo = 0;
-      for (const b of perceptos) if (b.tags.perigoso && b !== a && Math.hypot(b.x - a.x, b.y - a.y) < 4) perigo = Math.max(perigo, b.tags.perigoso);
+      for (const b of bravos) if (b !== a && Math.hypot(b.x - a.x, b.y - a.y) < 4) perigo = Math.max(perigo, b.tags.perigoso);
       let lente = 0;
       const porNec = zeros();
       for (let n = 0; n < N; n++) {

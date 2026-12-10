@@ -19,7 +19,8 @@
     "calibrar:ajustar": "node tools/tune.mjs",
     "replay": "node tools/replay.mjs",
     "lab": "vitest run --config vitest.calib.config.ts src/lab/lab.calib.ts",
-    "lab:varredura": "vitest run --config vitest.calib.config.ts src/lab/varredura.calib.ts"
+    "lab:varredura": "vitest run --config vitest.calib.config.ts src/lab/varredura.calib.ts",
+    "lab:perfil": "vitest run --config vitest.calib.config.ts src/lab/perfil.calib.ts"
   },
   "dependencies": {
     "three": "^0.186.1"
